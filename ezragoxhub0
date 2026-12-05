@@ -2,6 +2,96 @@
     EZRAGOX HUB v9  (v8 tabanı + yeni özellikler)
     Yapımcı: Hasan Usta
 
+    v9.78:
+      • MERMİ İZİ: Silent Aim KAPALIYKEN iz (ve mermi) artık benim nişan aldığım yere gider. Eskiden iz, elle atışta da katilin gövdesine
+        çiziliyordu (yalnızca görüntüydü, mermi imlece gidiyordu). Katile çizilen iz yalnızca kodla katile atılan atışlarda
+        (Silent Aim, Shoot Murderer, Vur, Trigger Bot) kalır. Imlece giden yedek atış da nişana çizilir.
+      • SHOOT MURDERER (Silent Aim kapalıyken de): koşan katile atılan mermi hattı daha uzun (geri 4–14, ileri 3–10 stud) ve hareketi
+        kararsızken de kullanılır → ping / zamanlama hatasına çok daha toleranslı.
+      • HARİTA OYLAMA PANELİ: yalnızca oylama pedlerindeki harita FOTOĞRAFLARI görününce açılır (3'ü de var, görünür, birbirinden farklı;
+        yalnızca ad algılanırsa açılmaz). Verilen OYLAR yeniden görünür: sayı hem tabeladaki yazıdan hem değer nesnesinden okunur
+        (büyüğü alınır) ve bir karedeki hata artık oy güncellemesini durdurmaz.
+
+    v9.77 (Shoot Murderer + Silent Aim KAPALIYKEN ateş + Harita oylama paneli):
+      • SHOOT MURDERER, SILENT AIM'DEN AYRILDI ve güçlendirildi. Asıl sorun: katil hızı ölçümü (izleme) yalnızca Silent Aim / Trigger /
+        Piercing / Prevent açıkken çalışıyordu; hepsi kapalıyken ileri tahmin sıfırdı, koşan katil ıskalanıyordu. Artık elimde silah varken
+        izleme HEP çalışır, atıştan önce en az ~0.1 sn örnek toplanır (ısınma) ve atış başlarken izleme o hedefe kilitlenir.
+      • Shoot Murderer (tuş / düğme / ESP "Vur") hep güçlü hatla vurur (katilin yanından çıkıp gövdesinden geçen mermi, hareket yönünde
+        uzatılmış hat). Silent Aim tıklaması Piercing Bullet ayarını izlemeye devam eder. Kapatmak için: Combat.shootPierce = false
+      • SILENT AIM KAPALIYKEN "bazen ateş etmiyor": oyunun silahı tıklamaya cevap vermezse (belirti yok) atış TIKLAMA ANINDAKİ imlece
+        gönderilir. Eskiden bu yalnızca "silah hazır" modeli doğruysa çalışıyordu; model yanlışsa atış kayboluyordu. Katile yönlendirme yok.
+
+      • HARİTA OYLAMA PANELİ GEÇ GELİYORDU: panel, 3 haritanın resmi YÜKLENENE kadar (en çok 0.3 sn) bekliyordu. Artık haritalar (ad /
+        resim kimliği) belirlenir belirlenmez açılır, resimler arkada yüklenip kendiliğinden dolar. Ayrıca oylama / harita / lobi
+        adlı sunucu olayları gelince tarama beklemeden hemen yapılır.
+
+    v9.76:
+      • ŞAKA BOMBASI (otomatik ekle): bomba envantere eklendikten sonra onu ELDEN GERİ ALAN işlem tamamen KALDIRILDI (oyunu kastırıyordu:
+        her karede bekleyen döngü + 2. slot düğmesi için tüm PlayerGui'yi tarama + çocuk ekleme bekçisi). Artık ekleme bitince başka hiçbir şey çalışmaz.
+
+    v9.75 (SİLAH KAPMA — iz bırakmayan, anında, güvenli):
+      • İZ BIRAKMAYAN IŞINLANMA: karakter silahın sunucudaki konumunda yalnızca birkaç kare (≈0.07 sn) kalır; o sırada KAMERA yerinde
+        kilitli tutulur (ekran sıçramaz), dönünce koşu hızın ve gittiğin yol korunur. Silahın GELMESİNİ orada beklemiyorum: sunucu dokunuşu
+        görünce silahı verir, ben çoktan dönmüş olurum. Gelmediyse bir kez daha, biraz daha uzun (0.16 sn) denenir; sonra yalnızca çekme.
+      • KATİL YAKINSA IŞINLANMA YOK: katil silahın düştüğü yere Combat.grabSafeDist (12 stud) içindeyse ışınlanılmaz (kesilme riski);
+        o durumda yalnızca silahı çek + dokun yolu çalışır. Tamamen kapatmak için Combat.grabSafeDist = 0.
+      • ALGILAMA HIZLANDI: silah düşünce workspace.ChildAdded (GunDrop doğrudan workspace'in çocuğu) de dinlenir; yedek yoklama
+        0.1 sn'de bir yerine her karede ucuz bir GunDrop kontrolü.
+      • Çekme öncesi, silah özgün yerindeyken bir dokunma daha (yalnızca ilk çekişte).
+
+    v9.74 (SİLAH KAPMA — başkası silahı benden önce alıyordu):
+      • ÇİFTE YOL, AYNI KARE: silah düştüğü karede hem silahın SUNUCUDAKİ özgün konumuna ışınlanıp dokunulur (sunucu karakteri
+        gerçekten silahın üstünde görür) hem de silah bana çekilir + dokunma tetiklenir. Eskiden yalnızca "silahı bana çek"
+        vardı; bu yol parçanın ağ sahipliği bende değilse sunucuya hiç yansımayabiliyor, ışınlanan rakip ise anında alıyordu.
+      • Işınlanma KISA ve geri dönüş ANINDA: silahı alınca, silah yerden kalkınca ya da başkası aldığını görünce hemen eski yere dönülür.
+        Bekleme süresi ping*1.2+0.15 sn (0.3–0.8). Bir silah için en çok 2 deneme (Combat.tpMaxTries), sonra yalnızca çekme sürer.
+      • Elle "Silahı Al" da aynı çifte yolu kullanır.
+      • Işınlanmayı kapatmak için: Combat.useTeleportFallback = false   (eski "yalnızca çek" davranışı)
+
+    v9.73 (Silent Aim + Shoot Murderer):
+      • TEK ATIŞ: tıklama / Shoot Murderer / "Vur" = tam olarak BİR atış. Atıştan sonra (katil ölse de ölmese de, sunucu kabul etse de
+        etmese de) kendiliğinden TEKRAR ATEŞ EDİLMEZ. Eski kod ıskalayınca bekleme bitince 3 kez, reddedilince 10 kez otomatik vuruyordu.
+        Eski davranış için: Combat.autoRetry = true  (Trigger Bot ayrı bir özellik; açıksa hâlâ kendi başına ateş eder.)
+      • SILENT AIM "Precise / Custom" seçimi hiçbir şey yapmıyordu → bağlandı: Precise = gövde merkezi, Custom = kafa.
+      • SILENT AIM: tıklama anında katil bulunamazsa (rol verisi / bıçak geç göründü) imlece körlemesine ateş etmeden önce
+        0.4 sn boyunca katili arar, bulursa katile vurur.
+
+    v9.72:
+      • ŞAKA BOMBASI (otomatik ekle): bomba T menüsünde hangi sırada / sayfada olursa olsun bulunur (1. sayfa → E ile 5 sayfa ileri → Q ile
+        5 sayfa geri; yazısı farklıysa GUI nesne adından da aranır). Eklenince bomba HER ZAMAN 2. slotta olduğundan, ele alındıysa hemen
+        elden kaldırılır: UnequipTools → olmazsa 2. slota basma → olmazsa 2. slot düğmesine tıklama (en çok 0.7 sn, kalkınca durur).
+        Bekleme süreleri kısaldı (lobiye gelince 1.5 → 0.5 sn), ekran geç hazırsa sessizce 3 kez dener.
+
+    v9.70:
+      • HARİTA OYLAMA PANELİ: lobide tam zamanında açılır. Tabela adı / oylama değeri / resim değişince ya da bir harita modeli
+        eklenip kaldırılınca döngü HEMEN uyanır (olay tabanlı); yoklama 0.5 → 0.12 sn, harita kontrolü 0.5 → 0.2 sn,
+        resim yüklenmesini bekleme 1.2 → 0.3 sn (resim sonradan kendiliğinden dolar).
+      • TUŞ ATAMA: orta fare tuşu (tekere tıklama) da atanabilir. Kutuya tıkla → orta tuşa bas → kutuda "MB3" yazar.
+        Kayıt edilir, silmek için kutuya tıklayıp Backspace/Delete.
+
+    v9.69:
+      • HERKESİ KES: her oyuncuya TEK deneme (yanına ışınlan + bir kesme vuruşu), sıradakine geçer; bir kişide asılı kalmaz, liste bitince
+        eski yerine döner ve işlem biter. Anahtar olarak açılırsa tek tur yapıp kendiliğinden kapanır.
+
+    v9.68:
+      • SİLAH KAPMA: artık silaha ışınlanılmaz (Combat.useTeleportFallback = false); silah BANA çekilir ve her karede çekilmeye devam eder.
+      • Vuruş / atış bildirimleri (ıskaladı, atış iptal, atış gönderilemedi, hedef/katil bulunamadı...) kapatıldı (Combat.hitNotify = true ile geri açılır).
+
+    v9.67 (atış + silah kapma düzeltmeleri):
+      • ATIŞ: elle yapılan atışlar (tıklama / Shoot Murderer tuşu-düğmesi / "Vur") artık hiçbir zaman yutulmaz. Süren eski atış
+        döngüsü (20 sn'ye kadar yeni tıklamaları engelliyordu) bırakılır, yenisi hemen başlar. Trigger Bot eskisi gibi bölmez.
+      • ATIŞ: Silent Aim / Prevent KAPALIYKEN oyunun kendi silah scripti tepki vermezse (Tool.Activated geldi ama ses / animasyon /
+        mermi izi yok) atış 0.3 sn içinde imlece otomatik gönderilir. Kapatmak için: Combat.vanillaFallback = false
+      • ATIŞ: silah ele alınamazsa artık vazgeçilmez (bir kez daha dener, yine de atışı gönderir); Silent Aim'in kapattığı silah
+        (Tool.Enabled=false) ele alınırken geçici açılır; tamamen görünmez + boş tıklama alanları atışı engellemez.
+      • Shoot Murderer: katil henüz bulunamadıysa 1.5 sn boyunca sık sık yeniden dener, bulunca vurur.
+      • SİLAH KAPMA: silah olay işleyicisi düzeltildi (eski kod, başka bir bloktaki yerel değişkenlere erişemediği için her silah
+        düşüşünde hata verip duruyordu → silah yalnızca yoklamayla alınıyordu). Silah düştüğü karede hem çekilir hem yanına gidilip
+        dokunulur (0.3 sn bekleme kalktı; eski davranış: Combat.grabInstant = false). Yüksek pingde geri dönüş biraz geç yapılır.
+      • "Silah düştü!" bildirimi: Otomatik Silah Kap açıksa önce silah kapılır, bildirim Combat.grabNotifyHold (0.4 sn) bekletilir
+        ve silah alınmışsa hiç gösterilmez. Silah yokken yoklama 0.1 sn'de bir (eskiden her karede) → daha az CPU.
+      • Öğrenilen silah bekleme süresinin üst sınırı 10 → 6 sn: şişen tahmin atışı geciktiriyor / otomatik tekrar vuruşunu çok bekletiyordu.
+
     v9.1 DÜZELTME: Harita oylama paneli artık 3 yedek katmanla algılanıyor (VoteIcons yapısı → ped yanı tabela/resim →
       lobide 6 sn sonra yine de panel). Teşhis raporunda "katman=A/B/C" yazar.
 
@@ -57,6 +147,20 @@ local Debris           = game:GetService("Debris")
 local CoreGui          = game:GetService("CoreGui")
 local LocalPlayer      = Players.LocalPlayer
 local UIT              = Enum.UserInputType
+
+-- v9.56 PERFORMANS: ağır taramalar (GetDescendants döngüleri) TEK KAREDE bitmesin diye süre bütçeli bekleme.
+-- Çağrıldığında bu dilimde ~4 ms'den fazla harcandıysa bir kare bekler; böylece tarama kareler arasına yayılır (ani FPS düşüşü yok).
+local _sliceT = 0
+local function budgetYield()
+    local c = os.clock()
+    if c - _sliceT > 0.1 then _sliceT = c return false end   -- yeni dilim başladı
+    if c - _sliceT > 0.004 then
+        task.wait()
+        _sliceT = os.clock()
+        return true
+    end
+    return false
+end
 
 local alive = true
 local conns = {}
@@ -372,6 +476,18 @@ local function notify(text, o)
         BackgroundTransparency = 1, RichText = true, Text = text, Font = Enum.Font.GothamBold, TextSize = 14,
         TextColor3 = WHITE, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd}, c.card)
     return c
+end
+
+-- v9.65: eski ekran ortası mini bildirim (toast) artık SAĞ ALT köşe kartı olarak gelir ("Silah düştü!" ile aynı stil).
+-- Yeni bildirim öncekinin yerine geçer (üst üste yığılmaz); uzun yazılar alt satıra sarılır; ek ses çalmaz.
+toast = function(msg)
+    msg = tostring(msg)
+    local len = utf8.len(msg) or #msg
+    local lines = math.clamp(math.ceil(len / 24), 1, 3)
+    local c = notifCard(42 + lines * 18 + 4, {key = "toast", duration = 3 + (lines - 1) * 0.6, sound = false})
+    new("TextLabel", {Position = UDim2.new(0, 12, 0, 32), Size = UDim2.new(1, -24, 0, lines * 18),
+        BackgroundTransparency = 1, Text = msg, Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = WHITE,
+        TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true}, c.card)
 end
 
 ---------------------------------------------------------------------
@@ -1122,9 +1238,22 @@ do
     -- TAKILMA DÜZELTMESİ: ESP ve Sheriff/Katil bildirimi aynı anda açıkken ikisi de ayrı ayrı
     -- her saniye InvokeServer çağırıyordu (saniyede 2 sunucu isteği = görünür takılma).
     -- Artık ortak önbellek yeterince tazeyse (maxAge sn) tekrar sorgu ATILMAZ, var olan sonuç kullanılır.
+    -- v9.55 PERFORMANS: sunucu isteği (InvokeServer) çağıranı BEKLETMEZ. Önbellek varsa hemen döner; bayatsa arka planda TEK
+    -- istek atılır (aynı anda ikinci istek yok) ve istekler arası en az 0.7 sn vardır. Böylece onlarca çağıran (farm, silah
+    -- alma, ESP, bildirim) saniyede onlarca sunucu isteği üretemez.
+    local rolesFlight, rolesLast = false, 0
+    local ROLES_MIN = 0.7
     function Esp.freshRoles(maxAge)
-        if Roles.cache and os.clock() - Roles.stamp < (maxAge or 1.2) then return Roles.cache end
-        return readRoles()
+        if not Roles.cache then return readRoles() end            -- ilk kez: tek seferlik bekle
+        local age = os.clock() - Roles.stamp
+        if age >= math.max(maxAge or 1.2, ROLES_MIN) and not rolesFlight then
+            rolesFlight = true
+            task.spawn(function()
+                pcall(readRoles)
+                rolesFlight = false
+            end)
+        end
+        return Roles.cache
     end
 
     local function clearRoles()
@@ -1476,8 +1605,27 @@ do
                 end
                 if os.clock() - last < 2 then return end
                 last = os.clock()
-                notify("Silah düştü!", {key = "gundrop", duration = 6, pitch = 1.2,
-                    iconColor = {Color3.fromRGB(255, 232, 90), Color3.fromRGB(255, 160, 20)}})
+                -- v9.67: önce silahı kap, bildirimi sonra ver. Otomatik Silah Kap açıksa kapma işlemi BİLDİRİMDEN ÖNCE başlar;
+                -- bildirim kısa süre bekletilir ve silah o sırada alınmışsa hiç gösterilmez.
+                if DropNotify.beforeNotify then pcall(DropNotify.beforeNotify, d) end
+                local hold = 0
+                if DropNotify.holdFor then
+                    local okH, hv = pcall(DropNotify.holdFor)
+                    if okH and type(hv) == "number" then hold = hv end
+                end
+                local function show()
+                    notify("Silah düştü!", {key = "gundrop", duration = 6, pitch = 1.2,
+                        iconColor = {Color3.fromRGB(255, 232, 90), Color3.fromRGB(255, 160, 20)}})
+                end
+                if hold > 0 then
+                    task.delay(hold, function()
+                        if not DropNotify.on then return end
+                        if DropNotify.haveGun and DropNotify.haveGun() then return end
+                        show()
+                    end)
+                else
+                    show()
+                end
             end)
         end
         return true
@@ -1536,7 +1684,22 @@ do
         if isLobbyish(m) or Players:GetPlayerFromCharacter(m) then return false end
         return m:FindFirstChild("CoinContainer") ~= nil or m:FindFirstChild("Spawns") ~= nil
     end
+    -- v9.55 PERFORMANS: bulunan harita önbellekte tutulur; bulunamazsa (lobi) tam workspace taraması en fazla 4 sn'de bir
+    local mapCache, mapNegT, mapScanT = nil, 0, 0
     function TP.findMap()
+        if mapCache and mapCache.Parent and mapCache:IsDescendantOf(workspace) and mapCache:FindFirstChild("CoinContainer") then
+            return mapCache
+        end
+        mapCache = nil
+        local now = os.clock()
+        if now - mapNegT < 0.5 then return nil end   -- az önce bulunamadı: aynı yarım saniyede tekrar tarama
+        local m = TP.findMapRaw(now - mapScanT > 4)
+        mapScanT = (now - mapScanT > 4) and now or mapScanT
+        if m and m:FindFirstChild("CoinContainer") then mapCache = m
+        elseif not m then mapNegT = now end
+        return m
+    end
+    function TP.findMapRaw(allowDeep)
         local cands = {}
         for _, m in ipairs(workspace:GetChildren()) do
             if looksLikeMap(m) then
@@ -1552,8 +1715,10 @@ do
         for _, m in ipairs(cands) do
             if m:FindFirstChild("CoinContainer") then return m end
         end
-        local cc = workspace:FindFirstChild("CoinContainer", true)
-        if cc and cc.Parent and cc.Parent ~= workspace and not isLobbyish(cc) then return cc.Parent end
+        if allowDeep then   -- ağır: tüm workspace'te CoinContainer ara (seyrek)
+            local cc = workspace:FindFirstChild("CoinContainer", true)
+            if cc and cc.Parent and cc.Parent ~= workspace and not isLobbyish(cc) then return cc.Parent end
+        end
         return cands[1]
     end
     function TP.mapCF()
@@ -1634,6 +1799,10 @@ end
 -- (v6.40'tan taşınıp sadeleştirildi: tek deneme fling, kaçılamaz vuruş, dokunmalı bıçak)
 ---------------------------------------------------------------------
 local Combat = {}
+-- v9.68: VURUŞ / ATIŞ ile ilgili bildirimler (ıskaladı, atış iptal, hedef yok...) artık GÖSTERİLMEZ.
+-- Tekrar görmek için: Combat.hitNotify = true
+Combat.hitNotify = false
+Combat.shotToast = function(msg) if Combat.hitNotify then toast(msg) end end
 function Combat.guard(name, fn)   -- bir blok hata verirse tüm hub'ın açılmasını engellemez
     local ok, err = pcall(fn)
     if not ok then
@@ -1817,21 +1986,33 @@ do
                     if sp > 2 and sp < 140 then
                         sweepI = sweepI % #sweepMul + 1
                         local off = v * leadT * sweepMul[sweepI]
-                        if off.Magnitude > 22 then off = off.Unit * 22 end
+                        if off.Magnitude > 32 then off = off.Unit * 32 end   -- v9.58: koşan/zıplayan hedef için daha uzun ön tahmin
                         at = at + off
                     end
                     flipI = flipI + 1
                     local sgn = (flipI % 2 == 0) and 1 or -1
                     local jitter = Vector3.new(math.random(-12, 12) / 10, 0, math.random(-12, 12) / 10)
-                    local cf = CFrame.new(at + jitter + Vector3.new(0, Pos.Y, 0))
+                    local cf = CFrame.new(at + jitter + Pos.Position)   -- v9.58: ofset artık 3 boyutlu (her yönden)
                     RootPart.CFrame = cf
                     Character:SetPrimaryPartCFrame(cf)
                     RootPart.Velocity = Vector3.new(9e8 * sgn, -9e9, -9e8 * sgn)
                     RootPart.RotVelocity = Vector3.new(9e8, 9e8, 9e8)
                 end
 
-                local function SFBasePart(BasePart)
-                    local TimeToWait = 3.5
+                -- v9.58 HER YÖNDEN YOĞUN ÇARPMA: ofset deseni (üst/alt/sağ/sol/ön/arka/çapraz) + her turda rastgele yatay dönüş
+                local OFFS = {
+                    Vector3.new(0, 2, 0), Vector3.new(0, -2, 0), Vector3.new(0, 0, 0),
+                    Vector3.new(2, 0, 0), Vector3.new(-2, 0, 0), Vector3.new(0, 0, 2), Vector3.new(0, 0, -2),
+                    Vector3.new(1.5, 1.8, 1.5), Vector3.new(-1.5, -1.8, -1.5), Vector3.new(1.5, -1.8, -1.5), Vector3.new(-1.5, 1.8, 1.5),
+                }
+                local offK = 0
+                local function nextOff()
+                    offK = offK % #OFFS + 1
+                    local rot = CFrame.Angles(0, math.random() * 6.2832, 0)
+                    return CFrame.new(rot:VectorToWorldSpace(OFFS[offK]))
+                end
+                local function SFBasePart(BasePart, tw)
+                    local TimeToWait = tw or 4.5
                     local Time = tick()
                     local startY = BasePart.Position.Y
                     if restoreCG then pcall(restoreCG) restoreCG = nil end
@@ -1847,13 +2028,13 @@ do
                     repeat
                         if RootPart and THumanoid then
                             pi = pi % #parts + 1
-                            FPos(parts[pi], CFrame.new(0, 2.0, 0))
+                            FPos(parts[pi], nextOff())
                             task.wait()
                             pi = pi % #parts + 1
-                            FPos(parts[pi], CFrame.new(0, -2.0, 0))
+                            FPos(parts[pi], nextOff())
                             task.wait()
                             pi = pi % #parts + 1
-                            FPos(parts[pi], CFrame.new(0, 0, 0))
+                            FPos(parts[pi], nextOff())
                             task.wait()
                         else
                             break
@@ -1864,10 +2045,11 @@ do
                         or BasePart.Parent ~= TargetPlayer.Character
                         or TargetPlayer.Parent ~= Players
                         or TargetPlayer.Character ~= TCharacter
-                        or THumanoid.Sit
                         or Humanoid.Health <= 0
                         or THumanoid.Health <= 0
                         or tick() > Time + TimeToWait
+                    return BasePart.Velocity.Magnitude > 500 or BasePart.Position.Y < startY - 40
+                        or not BasePart.Parent or THumanoid.Health <= 0
                 end
 
                 workspace.FallenPartsDestroyHeight = 0 / 0
@@ -1879,20 +2061,22 @@ do
                 BV.MaxForce = Vector3.new(1 / 0, 1 / 0, 1 / 0)
                 Humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
 
-                if TRootPart and THead then
-                    if (TRootPart.CFrame.p - THead.CFrame.p).Magnitude > 5 then
-                        SFBasePart(THead)
-                    else
-                        SFBasePart(TRootPart)
-                    end
-                elseif TRootPart then
-                    SFBasePart(TRootPart)
-                elseif THead then
-                    SFBasePart(THead)
-                elseif Handle then
-                    SFBasePart(Handle)
-                else
+                -- v9.58: tutmazsa (ne olursa olsun fırlasın) sıradaki parçayla yeniden dener: ana parça → baş → gövde → aksesuar
+                local cand = {}
+                local function addC(x) if x and x:IsA("BasePart") then for _, c in ipairs(cand) do if c == x then return end end cand[#cand + 1] = x end end
+                if TRootPart and THead and (TRootPart.CFrame.p - THead.CFrame.p).Magnitude > 5 then addC(THead) end
+                addC(TRootPart) addC(THead)
+                addC(TCharacter:FindFirstChild("UpperTorso")) addC(TCharacter:FindFirstChild("Torso")) addC(TCharacter:FindFirstChild("LowerTorso"))
+                addC(Handle)
+                if #cand == 0 then
                     toast("Fırlatılacak parça bulunamadı")
+                else
+                    local tAll = os.clock()
+                    for i = 1, math.min(#cand, 4) do
+                        if myGen ~= flingGen or os.clock() - tAll > 14 then break end
+                        if not (cand[i].Parent and THumanoid.Parent and THumanoid.Health > 0 and TargetPlayer.Character == TCharacter) then break end
+                        if SFBasePart(cand[i], i == 1 and 4.5 or 3) then break end
+                    end
                 end
 
                 if myGen ~= flingGen then return end   -- yeni fırlatma bunu iptal etti
@@ -2006,10 +2190,14 @@ do
     end
 
     -- Hedef konumu doğrudan sunucuya gönderir: görüş hattı / mesafe KONTROLÜ YOK (Duvar Arkası mantığı)
-    local function fireGunAt(pos, originOv)
+    local function fireGunAt(pos, originOv, directPos, cursorShot)   -- cursorShot: imlece giden atış (mermi izi KATİLE değil nişana çizilir)
         local gun = findMyGun()
-        if not gun then toast("Silahın yok") return false end
-        if not equipTool(gun) then return false end
+        if not gun then Combat.shotToast("Silahın yok") return false end
+        if not equipTool(gun) then
+            -- v9.67: ele alınamadıysa vazgeçme: bir kez daha dene; olmazsa yine de uzaktan atışı gönder (sunucu reddederse zararı yok)
+            task.wait(0.05)
+            equipTool(gun)
+        end
         local handle = gun:FindFirstChild("Handle")
         local origin = originOv or (handle and handle:IsA("BasePart") and handle.Position) or (myHRP() and myHRP().Position) or pos
         local shootRemote, beamRemote, directRemote = findGunRemotes(gun)
@@ -2019,22 +2207,27 @@ do
             task.spawn(function() okAny = pcall(function() shootRemote:FireServer(1, pos, "AH") end) or okAny end)
         end
         if beamRemote then
-            task.spawn(function() pcall(function() beamRemote:InvokeServer(1, pos, "AH2") end) end)
+            task.spawn(function()
+                local okB, resB = pcall(function() return beamRemote:InvokeServer(1, pos, "AH2") end)
+                local GSx = Combat.GunState
+                if okB and GSx and GSx.onResponse then pcall(GSx.onResponse, resB) end   -- v9.64: cevap imzası = kabul kanıtı
+            end)
         end
         if directRemote then
+            local dpos = directPos or pos   -- v9.66: delici mermide hat, hedefin hareket yönünde uzatılabilir
             task.spawn(function()
-                if not pcall(function() directRemote:FireServer(CFrame.new(origin), CFrame.new(pos)) end) then
-                    pcall(function() directRemote:FireServer(origin, pos) end)
+                if not pcall(function() directRemote:FireServer(CFrame.new(origin), CFrame.new(dpos)) end) then
+                    pcall(function() directRemote:FireServer(origin, dpos) end)
                 end
             end)
         end
-        if Combat.onGunFired then pcall(Combat.onGunFired, gun, pos) end   -- v9.29: mermi izi / şimşek bu atışlarda da çalışsın
+        if Combat.onGunFired then pcall(Combat.onGunFired, gun, pos, cursorShot) end   -- v9.29: mermi izi / şimşek bu atışlarda da çalışsın
         return true
     end
 
     -- Sheriff: katile VUR — mermi duvarı/mesafeyi yok sayar; çıkış noktası katilin hemen yanı
     function Combat.shootThroughWalls(plr)
-        if not (plr and plr.Parent) then toast("Hedef bulunamadı") return end
+        if not (plr and plr.Parent) then Combat.shotToast("Hedef bulunamadı") return end
         local ch = plr.Character
         local trp = ch and ch:FindFirstChild("HumanoidRootPart")
         if not trp then toast("Hedefin karakteri yok") return end
@@ -2106,10 +2299,7 @@ do
                     if tr then lastPos = tr.Position end
                     local gd, part = findDroppedGun()
                     if part and part.Parent then
-                        if gd ~= Combat.pulledDrop then          -- TEK çekiş: aynı silaha bir daha çekilmez
-                            Combat.pulledDrop = gd
-                            Combat.pullPart(part)
-                        end
+                        if Combat.autoPull then Combat.autoPull(gd, part) else Combat.pullPart(part) end   -- sınırlı tekrar (3 sn)
                     elseif lastPos and workspace.StreamingEnabled and os.clock() - streamAt > 1.5 and not isAliveP(plr) then
                         streamAt = os.clock()   -- uzak harita parçası yüklü değilse silahın düştüğü yeri yükle
                         pcall(function() LocalPlayer:RequestStreamAroundAsync(lastPos, 1) end)
@@ -2219,7 +2409,7 @@ Combat.guard("Combat uzantısı 1", function()
             local n = 0
             for _, d in ipairs(workspace:GetDescendants()) do
                 n = n + 1
-                if n % 4000 == 0 then task.wait() end
+                if n % 32 == 0 then budgetYield() end
                 if ok(d) then return d end
             end
         end
@@ -2231,11 +2421,15 @@ Combat.guard("Combat uzantısı 1", function()
             if p0 then return dropCache, p0 end
         end
         dropCache = nil
-        local gd = workspace:FindFirstChild("GunDrop") or looseGun(false)
-        if not gd and (force or os.clock() - dropScanAt > 8) then   -- HAFİF: 2 sn -> 8 sn (silah düşünce olay zaten anında yakalar)
+        local gd = workspace:FindFirstChild("GunDrop")
+        if not gd and (force or os.clock() - dropScanAt > 0.4) then   -- v9.55: ucuz tarama 0.4 sn'de bir (her karede workspace:GetChildren yok)
             dropScanAt = os.clock()
-            gd = workspace:FindFirstChild("GunDrop", true)
-            if not gd and force then gd = looseGun(true) end
+            gd = looseGun(false)
+            -- derin (tüm workspace) tarama YALNIZCA elle "Silahı Al"da; otomatik yolda kare takılması yaratıyordu.
+            -- Yeni düşen silahı olay (DescendantAdded) zaten dropCache'e yazar.
+            if not gd and force then
+                gd = workspace:FindFirstChild("GunDrop", true) or looseGun(true)
+            end
         end
         if not gd then return nil end
         local part = dropPart(gd)
@@ -2286,7 +2480,8 @@ Combat.guard("Combat uzantısı 1", function()
     -- bekletmeyen sürüm (otomatik silah alma yolları bunu kullanır)
     function Combat.autoGrabOKFast()
         if not Combat.canGrab() then return false end
-        if not (Combat.RS and Combat.RS.inRound) then return false end
+        -- v9.61: "tur var mı" (rol verisi) kapısı KALDIRILDI: yerde silah varsa tur zaten vardır; rol verisi geç/yanlış gelince
+        -- otomatik alma hiç tetiklenmiyordu. Yalnızca katil değilsem ve canlıysam alınır.
         if iHaveKnife() or mmCached() then return false end
         return true
     end
@@ -2458,18 +2653,160 @@ Combat.guard("Combat uzantısı 1", function()
     local grabBusy = false
     -- v9.54 TEK ÇEKİŞ: silah bana BİR kere, en hızlı biçimde çekilir (yapışık gibi sürekli çekilmez).
     -- Alınamadıysa başkası almıştır ya da ölüyüzdür. auto=true: otomatik yollar aynı silaha ikinci kez çekmez.
+    -- v9.55 DÜZELTME: "tek çekiş" ilk çekim boşa giderse (silah henüz yere oturmadı / parça yüklenmedi / dokunma işlenmedi)
+    -- aynı silah için bir daha denemiyordu → otomatik alma "çalışmıyor" gibiydi. Şimdi aynı silaha 0.12 sn arayla,
+    -- en fazla 3 sn denenir (silah alınınca ya da süre dolunca durur). Hafif: her karede değil.
+    local tryGd, tryT0, tryLast, toastedGd, tryOrig = nil, 0, 0, nil, nil
+    local escT0 = -1
+    Combat.grabInstant = true            -- v9.67: true = silah düştüğü karede çek + yanına git + dokun (0.3 sn bekleme yok); false = eski davranış
+    Combat.useTeleportFallback = true    -- v9.74: AÇIK = silah düştüğü karede kısa ışınlanıp dokun + çek, ANINDA geri dön (kapatmak için false).  (eski v9.68 notu) KAPALI = ben silaha ışınlanmam, silah BANA çekilir.  (eski not) v9.66: önce silah çekilir; 0.3 sn'de alınamadıysa KISA yedek hamle (en çok 2 kez, alınır alınmaz geri). Kapatmak için false yap
+    -- v9.75 İZ BIRAKMAYAN IŞINLANMA: karakter silahın sunucudaki konumuna yalnızca birkaç kare geçer, kamera yerinde kilitlenir,
+    -- dönünce hız + gidilen yol korunur. Silah alınır alınmaz / başkası alırsa / silah kalkarsa ANINDA döner.
+    Combat.tpHold1, Combat.tpHold2 = 0.07, 0.16
+    function Combat.touchTeleport(part, at, hold)
+        local hrp = myHRP()
+        if not (hrp and part and part.Parent) or not Combat.canGrab() then return end
+        local back = hrp.CFrame
+        local vel = hrp.AssemblyLinearVelocity
+        local target = (at or part.CFrame) + Vector3.new(0, 1, 0)   -- silahın SUNUCUDAKİ özgün konumu
+        hold = hold or Combat.tpHold1 or 0.07
+        local cam = workspace.CurrentCamera
+        local camCF = cam and cam.CFrame
+        local camName = "EZRAGOX_GrabCam"
+        local locked = false
+        if cam and camCF then
+            locked = pcall(function()
+                RunService:BindToRenderStep(camName, Enum.RenderPriority.Camera.Value + 1, function() cam.CFrame = camCF end)
+            end)
+        end
+        local t0, frames = os.clock(), 0
+        pcall(function()
+            repeat
+                local h = myHRP()
+                if not h then break end
+                pcall(function()
+                    h.CFrame = target
+                    h.AssemblyLinearVelocity = Vector3.zero
+                    if type(firetouchinterest) == "function" then
+                        firetouchinterest(h, part, 0)
+                        firetouchinterest(h, part, 1)
+                    end
+                end)
+                RunService.Heartbeat:Wait()
+                frames = frames + 1
+                local otherHas = false
+                pcall(function() otherHas = findGunHolder() ~= nil end)
+                if iHaveGun() or otherHas or not part.Parent or not Combat.canGrab() then break end
+            until (frames >= 3 and os.clock() - t0 >= hold) or os.clock() - t0 > 0.6
+        end)
+        local h2 = myHRP()
+        if h2 then
+            pcall(function()
+                local el = os.clock() - t0
+                h2.CFrame = back + Vector3.new(vel.X, 0, vel.Z) * el   -- giderken yürüyecektin: yolu korunur
+                h2.AssemblyLinearVelocity = vel
+            end)
+        end
+        if locked then pcall(function() RunService:UnbindFromRenderStep(camName) end) end
+    end
+
+    -- v9.74 ÇİFTE YOL: ışınlanıp dokun (sunucu karakteri silahın üstünde görür) + silahı çek. Işınlanma bir silah için en çok
+    -- Combat.tpMaxTries (2) kez denenir; alınca / silah kalkınca / başkası alınca hemen eski yere dönülür.
+    Combat.tpMaxTries = 2
+    Combat.grabSafeDist = 12   -- v9.75: katil silahın düştüğü yere bu kadar (stud) yakınsa ışınlanma YOK (0 = kapalı)
+    local tpCnt = setmetatable({}, {__mode = "k"})
+    local tpBusy = false
+    local function pingSec()
+        local v = 0.1
+        pcall(function()
+            local ms = game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue()
+            if type(ms) == "number" and ms > 0 then v = ms / 1000 end
+        end)
+        return v
+    end
+    local function murdererNear(at0)
+        local d = Combat.grabSafeDist or 12
+        if d <= 0 or not at0 then return false end
+        local near = false
+        pcall(function()
+            local m = Combat.findMurderer and Combat.findMurderer(true)
+            local r = m and m.Character and m.Character:FindFirstChild("HumanoidRootPart")
+            if r and (r.Position - at0.Position).Magnitude < d then near = true end
+        end)
+        return near
+    end
+    local function teleportGrab(gd, part, at0, manual)
+        if not Combat.useTeleportFallback or tpBusy then return end
+        if not manual and (tpCnt[gd] or 0) >= (Combat.tpMaxTries or 2) then return end
+        tpBusy = true
+        task.spawn(function()
+            pcall(function()
+                local atp = at0 or part.CFrame
+                for i = 1, 2 do
+                    if not alive or iHaveGun() or iHaveKnife() or not part.Parent or not Combat.canGrab() then break end
+                    if not manual and (tpCnt[gd] or 0) >= (Combat.tpMaxTries or 2) then break end
+                    local busy = false
+                    pcall(function() busy = (Ghost and Ghost.active) or Combat.flingBusy() end)
+                    if busy then break end   -- fling sürerken / görünmezken ışınlanma yok (eski kuralla aynı)
+                    if murdererNear(atp) then break end   -- katil silahın başında: kesilme riski → yalnızca çek + dokun
+                    tpCnt[gd] = (tpCnt[gd] or 0) + 1
+                    Combat.touchTeleport(part, at0, i == 1 and (Combat.tpHold1 or 0.07) or (Combat.tpHold2 or 0.16))
+                    -- döndük: sunucu dokunuşu gördüyse silah ~1 ping içinde gelir; gelene kadar (kısa) bekle, gelmediyse bir kez daha dene
+                    local tw, wmax = os.clock(), math.clamp(pingSec() + 0.12, 0.15, 0.7)
+                    while alive and os.clock() - tw < wmax and not iHaveGun() and part.Parent do task.wait() end
+                    if iHaveGun() then break end
+                end
+            end)
+            tpBusy = false
+        end)
+    end
+
+    function Combat.autoPull(gd, part)
+        if not (gd and part and part.Parent) then return false end
+        local now = os.clock()
+        if gd ~= tryGd then tryGd, tryT0, tryLast, tryOrig = gd, now, 0, part.CFrame end   -- özgün konum çekmeden ÖNCE saklanır
+        if now - tryT0 > 5 then tryT0 = now end   -- 3 sn dene + 2 sn dinlen döngüsü: silah yerde kaldıkça tekrar denemeye devam eder
+        if now - tryT0 > 3 then return false end   -- v9.68: her çağrıda (her karede) çek, bekleme yok
+        tryLast = now
+        Combat.pulledDrop = gd
+        -- önce ışınlanma yolu (aynı karede ilk adımı yürür: karakter silahın özgün konumuna geçer), sonra silah da çekilir
+        teleportGrab(gd, part, tryOrig, false)
+        Combat.pullPart(part)
+        if toastedGd ~= gd then
+            toastedGd = gd
+            -- v9.63: yeni silahta ilk 1 sn HER karede, hem Stepped (fizikten önce) hem Heartbeat'te yalnız silah parçası çekilir; alınınca durur
+            local t0 = os.clock()
+            local c1, c2
+            local function stop()
+                if c1 then c1:Disconnect() c1 = nil end
+                if c2 then c2:Disconnect() c2 = nil end
+            end
+            local function tick()
+                if not alive or os.clock() - t0 > 1 or not part.Parent or iHaveGun() or not Combat.canGrab() then stop() return end
+                Combat.pullPart(part, true)
+            end
+            c1 = RunService.Stepped:Connect(tick)
+            c2 = RunService.Heartbeat:Connect(tick)
+            task.delay(0.6, function() if iHaveGun() then toast("Silah alındı!") end end)
+        end
+        return true
+    end
     function Combat.grabGun(auto)
         if grabBusy then return end
         if iHaveGun() then if not auto then toast("Silah zaten sende") end return end
         if not Combat.canGrab() then if not auto then toast("Ölüyken silah alınmaz") end return end
         local gd, part = findDrop(not auto)     -- elle: tüm haritada ara; otomatik: önbellekten anında
         if not (part and part.Parent) then if not auto then toast("Yerde silah yok") end return end
-        if auto and gd == Combat.pulledDrop then return end
+        if auto then Combat.autoPull(gd, part) return end
         Combat.pulledDrop = gd
+        if Combat.useTeleportFallback then
+            tpCnt[gd] = 0   -- elle isteyince deneme sayacı sıfırlanır
+            teleportGrab(gd, part, (tryGd == gd and tryOrig) or part.CFrame, true)
+        end
         Combat.pullPart(part)
-        task.delay(0.5, function()
+        task.delay(0.9, function()
             if iHaveGun() then toast("Silah alındı!")
-            elseif not auto then toast("Silah alınamadı (başkası almış ya da ölmüş olabilirsin)") end
+            else toast("Silah alınamadı (başkası almış ya da ölmüş olabilirsin)") end
         end)
     end
 
@@ -2480,19 +2817,60 @@ Combat.guard("Combat uzantısı 1", function()
         if autoGrabConn then autoGrabConn:Disconnect() autoGrabConn = nil end
         if not v then return true end
         -- her karede kontrol: silah düştüğü karede çekim başlar
-        local acc = 0
+        local acc, deepT = 0, 0
         autoGrabConn = RunService.Heartbeat:Connect(function(dt)
             if not alive or not flags.grab or grabBusy then return end
-            acc = acc + (dt or 0.016)
-            if acc < 0.1 then return end          -- HAFİF: her kare değil, 0.1 sn'de bir (düşüşü zaten olay anında yakalar)
-            acc = 0
-            if not (Combat.RS and Combat.RS.inRound) then return end   -- tur yoksa hiç tarama yapma
+            -- v9.67 PERFORMANS: silahı olay işleyicisi (Combat.onDropEvent) ANINDA yakalar; bu döngü yalnızca yedektir.
+            -- Yerde silah yokken 0.1 sn'de bir bakar; yerde silah varken (alınana kadar) her karede çeker.
+            if not (dropCache and dropCache.Parent) then
+                if not workspace:FindFirstChild("GunDrop") then   -- v9.75: GunDrop varsa beklemeden devam; yoksa eski 0.1 sn aralık
+                    acc = acc + (dt or 0.016)
+                    if acc < 0.1 then return end
+                    acc = 0
+                end
+            end
             if iHaveGun() or iHaveKnife() or not Combat.canGrab() then return end
             local gd = findDrop()
-            if gd and gd ~= Combat.pulledDrop and Combat.autoGrabOKFast() then Combat.grabGun(true) end
+            if not gd and os.clock() - deepT > 3 and Combat.RS and Combat.RS.inRound then
+                deepT = os.clock()   -- yedek: iç içe klasördeki GunDrop'u da bul (yerel C++ arama, 3 sn'de bir)
+                local d = workspace:FindFirstChild("GunDrop", true)
+                if d and dropPart(d) then dropCache, gd = d, d end
+            end
+            if gd and Combat.autoGrabOKFast() then Combat.grabGun(true) end
         end)
         return true
     end
+
+    -- v9.67 ANINDA YAKALA: silah (GunDrop / yerdeki Gun) sahneye eklendiği AN çekilir.
+    -- Eski işleyici uzantı 2'deydi; buradaki yerel değişkenlere (flags, dropCache) erişemediği için her silah düşüşünde
+    -- hata verip duruyordu → olay yolu hiç çalışmıyor, silah yalnızca yoklama döngüsüyle alınıyordu.
+    function Combat.onDropEvent(c)
+        if not (alive and flags.grab) then return end
+        local n, gd = c.Name, nil
+        if n == "GunDrop" then
+            gd = c
+        elseif n == "Gun" then
+            local par = c.Parent
+            if par and c:IsA("Tool") and not par:IsA("Backpack") and not Players:GetPlayerFromCharacter(par) then gd = c end
+        else
+            local par = c.Parent
+            if par and par.Name == "GunDrop" and c:IsA("BasePart") then gd = par end
+        end
+        if not gd then return end
+        dropCache = gd
+        if iHaveGun() or iHaveKnife() or not Combat.canGrab() then return end
+        if Combat.autoGrabOKFast() then Combat.grabGun(true) end
+    end
+
+    -- "Silah düştü!" bildirimi: Otomatik Silah Kap açıksa önce silah kapılır; bildirim kısa süre bekletilir ve
+    -- silah o sırada alınmışsa hiç gösterilmez (yerine "Silah alındı!" gelir). Süre: Combat.grabNotifyHold (sn)
+    Combat.grabNotifyHold = 0.4
+    DropNotify.beforeNotify = function(d) Combat.onDropEvent(d) end
+    DropNotify.holdFor = function()
+        if flags.grab and Combat.autoGrabOKFast() then return Combat.grabNotifyHold or 0.4 end
+        return 0
+    end
+    DropNotify.haveGun = iHaveGun
 
     ------------------------------------------------------------------
     -- SİLAHI ÇAL: silahı taşıyanı fırlat, düşen silahı kap
@@ -2524,10 +2902,7 @@ Combat.guard("Combat uzantısı 1", function()
             if done then return end
             if stopCond() then finish() return end
             local gd, part = findDrop()
-            if gd and part and part.Parent and gd ~= Combat.pulledDrop then
-                Combat.pulledDrop = gd
-                Combat.pullPart(part)       -- TEK çekiş
-            end
+            if gd and part and part.Parent then Combat.autoPull(gd, part) end
         end
         local function onAdd(d)
             if done then return end
@@ -2654,58 +3029,83 @@ Combat.guard("Combat uzantısı 2", function()
         local ch, bp = p.Character, p:FindFirstChildOfClass("Backpack")
         return (ch and ch:FindFirstChild(name) ~= nil) or (bp and bp:FindFirstChild(name) ~= nil) or false
     end
-    local function findMurderer()
+    local lastMurd, lastMurdT = nil, 0
+    local function findMurderer(deep)
         for _, p in ipairs(Players:GetPlayers()) do
-            if p ~= LocalPlayer and isAliveP(p) and hasTool(p, "Knife") then return p end
+            if p ~= LocalPlayer and isAliveP(p) and hasTool(p, "Knife") then
+                lastMurd, lastMurdT = p, os.clock()
+                return p
+            end
         end
+        -- v9.66: katilin bıçağı çantasındaysa bize GÖRÜNMEZ (başkasının Backpack'i bizde yok) → eskiden Silent Aim / Katile Vur
+        -- katili bulamayıp imlece ateş ediyordu. deep=true (atış / tetik / takip): önce rol verisindeki canlı katile bakılır.
+        if deep then
+            if Roles.cache then
+                local okR, roles = pcall(Esp.freshRoles, 1.0)   -- önbellek varken beklemez
+                if okR and type(roles) == "table" then
+                    for name, info in pairs(roles) do
+                        if type(info) == "table" and info.Role == "Murderer" and not info.Dead and name ~= LocalPlayer.Name then
+                            local p = Players:FindFirstChild(name)
+                            if p and p ~= LocalPlayer and isAliveP(p) then
+                                lastMurd, lastMurdT = p, os.clock()
+                                return p
+                            end
+                        end
+                    end
+                end
+            else
+                task.spawn(function() pcall(Esp.freshRoles, 1.0) end)   -- ilk okuma arka planda (tık işleyicisi bekletilmez)
+            end
+        end
+        if lastMurd and lastMurd.Parent and isAliveP(lastMurd) and os.clock() - lastMurdT < 4 then return lastMurd end
         return nil
     end
     Combat.findMurderer = findMurderer
 
     -- düşmüş silahı BANA çeker: parça konumu = benim konumum + dokunma tetikleme
-    function Combat.pullPart(part)
-        if Combat.canGrab and not Combat.canGrab() then return end   -- v9.30: ölüyken silah ASLA çekilmez
+    function Combat.pullPart(part, light)
+        if Combat.canGrab and not Combat.canGrab() then return end   -- ölüyken silah ASLA çekilmez
         local hrp = myHRP()
         if not (hrp and part and part.Parent) then return end
-        local cf = hrp.CFrame
-        local list = {part}
-        local par = part.Parent
-        if par ~= workspace and (par:IsA("Tool") or par:IsA("Model")) then
-            for _, d in ipairs(par:GetDescendants()) do
-                if d:IsA("BasePart") and d ~= part and #list < 12 then list[#list + 1] = d end
-            end
-        end
-        for _, bp in ipairs(list) do
+        -- v9.75: ilk çekişte (light=false) silah daha özgün yerindeyken bir dokunma daha
+        if not light and type(firetouchinterest) == "function" then
             pcall(function()
-                bp.CanCollide = false
-                bp.AssemblyLinearVelocity = Vector3.zero
-                bp.AssemblyAngularVelocity = Vector3.zero
-                bp.CFrame = cf
+                firetouchinterest(hrp, part, 0)
+                firetouchinterest(hrp, part, 1)
             end)
         end
+        -- v9.63: YALNIZCA silahın kendi parçası bana çekilir (bulunduğu model / zemin / diğer parçalar dokunulmaz), bekleme yok
+        pcall(function()
+            part.CanCollide = false
+            part.AssemblyLinearVelocity = Vector3.zero
+            part.AssemblyAngularVelocity = Vector3.zero
+            part.CFrame = hrp.CFrame
+        end)
         if type(firetouchinterest) == "function" then
-            for _ = 1, 2 do
-                for _, bp in ipairs(list) do
-                    pcall(function()
-                        firetouchinterest(hrp, bp, 0)
-                        firetouchinterest(hrp, bp, 1)
-                    end)
-                end
-            end
+            pcall(function()
+                firetouchinterest(hrp, part, 0)
+                firetouchinterest(hrp, part, 1)
+            end)
         end
     end
 
     -- silah düşer düşmez (Otomatik Silah Kap açıksa) beklemeden çek
     local function onDropAdded(c)
-        if c.Name == "GunDrop" and ui.toggles.autograb and ui.toggles.autograb.Get() and Combat.autoGrabOKFast() then
-            Combat.grabGun(true)   -- erteleme yok: düştüğü anda BİR kere (yalnızca canlıyken)
-        end
+        -- v9.57: silahın KENDİSİ ya da parçası (Handle) eklendiği AN çek. Parça sonradan yüklenirse onu da yakalar.
+        -- v9.67: işlem Combat.onDropEvent'e taşındı (uzantı 1). Burada flags / dropCache yerel değişkenlerine erişilemediği için
+        -- eski kod her silah düşüşünde hata veriyordu → olay yolu hiç çalışmıyordu.
+        if Combat.onDropEvent then Combat.onDropEvent(c) end
     end
     bind(workspace.DescendantAdded, onDropAdded)   -- HAFİF: ChildAdded çift dinleyici kaldırıldı (DescendantAdded çocukları da kapsar)
+    -- v9.75: GunDrop doğrudan workspace'in çocuğudur; yalnızca bu iki isimde çalışan HAFİF ChildAdded dinleyicisi (daha az dinleyici = daha erken)
+    bind(workspace.ChildAdded, function(c)
+        if c.Name == "GunDrop" or c.Name == "Gun" then onDropAdded(c) end
+    end)
 
     Combat.aim = {silent = false, mode = "Precise", trigger = false, tmode = "Visible",
         pierce = false, prevent = false, equip = false}
     local aim = Combat.aim
+    Combat.autoRetry = false   -- v9.73: false = tek atış (kendiliğinden tekrar ateş yok); true = eski otomatik tekrar
 
     local function aimPoint(m)
         local ch = m.Character
@@ -2725,7 +3125,13 @@ Combat.guard("Combat uzantısı 2", function()
     local disabledByUs = {}
     local warned = false
 
-    local function takeoverActive() return aim.silent or aim.prevent end
+    -- v9.79: SILENT AIM KAPALIYKEN atış YAVAŞTI. Neden: silah tıklamayı oyunun kendi scriptine bırakıyordu; script geç / hiç cevap
+    -- vermeyince yedek atış ancak 0.25–0.55 sn sonra imlece gidiyordu. Silent Aim açıkken tıklama bizde yakalanıp atış ANINDA
+    -- gönderildiği için hızlıydı. Artık Silent Aim / Prevent KAPALIYKEN de aynı hızlı yol kullanılır: tıklama yakalanır ve atış
+    -- TIKLAMA ANINDA, bekleme olmadan, imlecin gösterdiği yere (nişanıma) gider; katile yönlendirme / aim yardımı YOK.
+    -- Eski davranışa (oyunun kendi tıklaması + gecikmeli yedek) dönmek için: Combat.instantClick = false
+    Combat.instantClick = true
+    local function takeoverActive() return aim.silent or aim.prevent or Combat.instantClick ~= false end
 
     local toolOff = setmetatable({}, {__mode = "k"})
     local function setGunScripts(gun, disable)
@@ -2744,7 +3150,7 @@ Combat.guard("Combat uzantısı 2", function()
                     if not d.Disabled then
                         local ok = pcall(function() d.Disabled = true end)
                         if ok then disabledByUs[d] = true
-                        elseif not warned then warned = true toast("Silah scripti kapatılamadı: çift atış olabilir") end
+                        elseif not warned then warned = true Combat.shotToast("Silah scripti kapatılamadı: çift atış olabilir") end
                     end
                 elseif disabledByUs[d] then
                     pcall(function() d.Disabled = false end)
@@ -2795,19 +3201,32 @@ Combat.guard("Combat uzantısı 2", function()
     local StatsSvc = game:GetService("Stats")
     local trk = setmetatable({}, {__mode = "k"})
     local murdCache, murdStamp = nil, 0
+    local trkLast = 0
     local function trackUpdate()
         local now = os.clock()
-        if now - murdStamp > 0.25 then murdStamp = now murdCache = findMurderer() end
+        if now - trkLast < 0.025 then return end   -- v9.59: yüksek FPS'te her karede değil, ~40 Hz (hız kestirimi dt ile çalışır)
+        trkLast = now
+        if now - murdStamp > 0.25 then
+            murdStamp = now
+            -- v9.77: katil hız ölçümü (izleme) artık Silent Aim / Trigger / Piercing / Prevent AÇIK OLMASA DA, elimde silah varken hep çalışır.
+            -- (Eskiden bunlar kapalıyken izleme yoktu → "Shoot Murderer" koşan katilin önünü hesaplayamayıp ıskalıyordu.)
+            local wantDeep = Combat.findMyGun() ~= nil
+            murdCache = findMurderer(wantDeep)
+        end
         local m = murdCache
         local hrp = m and m.Character and m.Character:FindFirstChild("HumanoidRootPart")
         if not hrp then return end
         local p = hrp.Position
         local s = trk[hrp]
-        if not s then trk[hrp] = {p = p, t = now, v = Vector3.zero} return end
+        if not s then trk[hrp] = {p = p, t = now, v = Vector3.zero, h = {{t = now, p = p}}} return end
         local dt = now - s.t
         if dt > 0.004 then
             if dt < 0.25 then s.v = s.v:Lerp((p - s.p) / dt, 0.45) else s.v = Vector3.zero end
             s.p, s.t = p, now
+            local h = s.h
+            if not h then h = {} s.h = h end
+            h[#h + 1] = {t = now, p = p}          -- v9.64: ~1.2 sn konum geçmişi (ıskalama hatasını ölçmek için)
+            if #h > 50 then table.remove(h, 1) end
         end
     end
     bind(RunService.Heartbeat, function() if alive then pcall(trackUpdate) end end)
@@ -2819,16 +3238,328 @@ Combat.guard("Combat uzantısı 2", function()
         return ((ok2 and pg) or 0.06) * 2
     end
 
-    local function computeShot(m, mult)
+    ------------------------------------------------------------------
+    -- v9.64 SİLAH DURUMU + ÖĞRENEN İSABET
+    --  • Silahın ateşe HAZIR olup olmadığı izlenir (oyunun kendi göstergesi varsa o; yoksa ÖĞRENİLEN bekleme süresi)
+    --  • Bekleme süresi atış sonuçlarından kendiliğinden öğrenilir ve kaydedilir
+    --  • Atış kabul edildi mi? Kanıtlar: katil öldü / atış animasyonu / silah sesi / oyunun mermi ışını / sunucu cevabı
+    --  • Iskalarsa: katilin o an GERÇEKTE nerede olduğu ölçülür, ileri tahmin payı (lead) düzeltilir
+    ------------------------------------------------------------------
+    local GS = {cd = nil, cdDefault = 3.0, last = -100, lastProv = -100, leadBias = 0, pierceLearn = 0,
+        evSeen = 0, noEv = 0, evT = -100, evSrc = nil, shots = 0, hits = 0, misses = 0, sigReady = {}, sigCool = {}}
+    Combat.GunState = GS
+    do
+        local sv = Config.saved.gunlearn
+        if type(sv) == "table" then
+            if type(sv.cd) == "number" and sv.cd > 0 then GS.cd = math.clamp(sv.cd, 0.5, 6) end   -- v9.67: üst sınır 10 → 6 sn
+            if type(sv.bias) == "number" then GS.leadBias = math.clamp(sv.bias, -0.15, 0.4) end
+            if type(sv.ev) == "number" then GS.evSeen = math.clamp(sv.ev, 0, 5) end
+            GS.hits = math.floor(tonumber(sv.hits) or 0)
+            GS.misses = math.floor(tonumber(sv.misses) or 0)
+        end
+    end
+    function GS.snapshot()
+        return {cd = GS.cd and Config.r3(GS.cd) or 0, bias = Config.r3(GS.leadBias), ev = GS.evSeen, hits = GS.hits, misses = GS.misses}
+    end
+
+    local function sigOf(v)
+        local t = typeof(v)
+        if t == "boolean" then return "b" .. tostring(v) end
+        if t == "nil" then return "nil" end
+        if t == "Instance" then return "I" .. v.ClassName end
+        return t
+    end
+
+    -- oyunun kendi "reload / cooldown" göstergesi (BoolValue / Attribute) varsa kesin bilgi odur
+    local cueCache, cueSince = setmetatable({}, {__mode = "k"}), nil
+    local function nameKind(n)
+        n = string.lower(n)
+        if n:find("reload", 1, true) or n:find("cooldown", 1, true) or n:find("debounce", 1, true)
+            or n:find("shooting", 1, true) then return true end        -- true iken HAZIR DEĞİL
+        if n:find("canshoot", 1, true) or n:find("canfire", 1, true) or n == "ready" then return false end   -- false iken HAZIR DEĞİL
+        return nil
+    end
+    local function buildCues(gun)
+        local list = {}
+        for _, d in ipairs(gun:GetDescendants()) do
+            if d:IsA("BoolValue") then
+                local k = nameKind(d.Name)
+                if k ~= nil then list[#list + 1] = {obj = d, bad = k} end
+            end
+        end
+        for n, v in pairs(gun:GetAttributes()) do
+            if type(v) == "boolean" then
+                local k = nameKind(n)
+                if k ~= nil then list[#list + 1] = {attr = n, bad = k} end
+            end
+        end
+        return list
+    end
+    local function gunCue(gun)   -- true = hazır değil, false = hazır, nil = gösterge yok
+        local list = cueCache[gun]
+        if not list then list = buildCues(gun) cueCache[gun] = list end
+        if #list == 0 then return nil end
+        local notReady = false
+        for _, c in ipairs(list) do
+            local v
+            if c.obj then v = c.obj.Parent and c.obj.Value or nil else v = gun:GetAttribute(c.attr) end
+            if v ~= nil and v == c.bad then notReady = true break end
+        end
+        if notReady then
+            cueSince = cueSince or os.clock()
+            if os.clock() - cueSince > 12 then cueCache[gun] = {} cueSince = nil return nil end   -- takılı kalmış gösterge: yok say
+        else
+            cueSince = nil
+        end
+        return notReady
+    end
+
+    local gunRef, gunConns, attempt = nil, {}, nil
+    function GS.evidence(src) GS.evT, GS.evSrc = os.clock(), src end
+    function GS.attach(gun)
+        for _, c in ipairs(gunConns) do pcall(function() c:Disconnect() end) end
+        gunConns = {}
+        if gun ~= gunRef then GS.last, GS.lastProv = -100, -100 end   -- yeni silah = hazır
+        gunRef = gun
+        if not gun then return end
+        gunConns[#gunConns + 1] = gun.Activated:Connect(function()
+            local okB, att = pcall(GS.begin, nil, "click")
+            if okB and att and Combat.vanillaWatch then pcall(Combat.vanillaWatch, att) end   -- v9.67 güvence (aşağıda)
+        end)
+        local function hookSound(d)
+            if d:IsA("Sound") then gunConns[#gunConns + 1] = d.Played:Connect(function() GS.evidence("snd") end) end
+        end
+        for _, d in ipairs(gun:GetDescendants()) do hookSound(d) end
+        gunConns[#gunConns + 1] = gun.DescendantAdded:Connect(hookSound)
+    end
+
+    function GS.ready()
+        local gun = Combat.findMyGun()
+        if not gun then return false end
+        if gun ~= gunRef then GS.attach(gun) end
+        local cue = gunCue(gun)
+        if cue ~= nil then return not cue end
+        local cd = GS.cd or GS.cdDefault
+        return os.clock() - math.max(GS.last, GS.lastProv) >= cd * 0.95
+    end
+    function GS.remaining()
+        local gun = Combat.findMyGun()
+        if not gun then return 9 end
+        local cue = gunCue(gun)
+        if cue ~= nil then return cue and 0.5 or 0 end
+        return math.max(0, (GS.cd or GS.cdDefault) - (os.clock() - math.max(GS.last, GS.lastProv)))
+    end
+    function GS.fxOK()   -- mermi izi yalnızca silah hazırken çizilir
+        local a = attempt
+        if a and os.clock() - a.t < 0.06 then return a.wasReady end
+        return GS.ready()
+    end
+    function GS.onResponse(res)
+        local a = attempt
+        if a and not a.done and os.clock() - a.t < 2 then a.resp = sigOf(res) end
+    end
+
+    local function posAt(hrp, tq)
+        local st = trk[hrp]
+        local h = st and st.h
+        if not h or #h == 0 then return hrp and hrp.Position end
+        if tq >= h[#h].t then return h[#h].p end
+        for i = #h, 2, -1 do
+            local a, b = h[i - 1], h[i]
+            if tq >= a.t and tq <= b.t then
+                return a.p:Lerp(b.p, (tq - a.t) / math.max(b.t - a.t, 1e-4))
+            end
+        end
+        return h[1].p
+    end
+
+    local lastCdToast = nil
+    function GS.begin(info, kind)
+        local now = os.clock()
+        local prev = attempt
+        if prev and not prev.done and now - prev.t < 0.12 then
+            prev.info = prev.info or info
+            return prev
+        end
+        local rtt = rttSec()
+        local a = {t = now, wasReady = GS.ready(), since = now - GS.last, info = info, kind = kind or "code", rtt = rtt, done = false}
+        attempt = a
+        if a.wasReady then GS.lastProv = now end   -- art arda tıklamada ikinci atış "hazır" sayılmasın
+        local hasEv = GS.evSeen >= 2
+        task.delay(math.max(hasEv and 0.3 or 0.55, rtt + 0.2), function() pcall(GS.resolve, a) end)
+        return a
+    end
+
+    function GS.resolve(a)
+        if a.done then return end
+        a.done = true
+        local hasEv = GS.evSeen >= 2
+        local evid = GS.evSrc ~= nil and GS.evT >= a.t - 0.05 and GS.evT <= a.t + 0.7
+        local tgt = a.info and a.info.plr
+        local hit = false
+        if tgt and tgt.Parent then
+            local th = tgt.Character and tgt.Character:FindFirstChildOfClass("Humanoid")
+            hit = th ~= nil and th.Health <= 0
+        end
+        local sigAcc, sigRej = false, false
+        if a.resp then
+            local r, c = GS.sigReady[a.resp] or 0, GS.sigCool[a.resp] or 0
+            if r > 0 and c == 0 then sigAcc = true elseif c > 0 and r == 0 then sigRej = true end
+            if a.wasReady and a.since > 8 then GS.sigReady[a.resp] = r + 1
+            elseif a.since < 0.35 and GS.last > -50 then GS.sigCool[a.resp] = c + 1 end
+        end
+        local accepted
+        if hit or evid or sigAcc then accepted = true
+        elseif sigRej then accepted = false
+        elseif hasEv then accepted = false
+        else accepted = a.wasReady end
+        a.accepted, a.hit = accepted, hit
+
+        -- kanıt kaynağı güvenilir mi? (kesin hazır olan atışlarda kanıt görüldü mü)
+        if a.wasReady and a.since > 5 then
+            if evid or sigAcc then
+                GS.evSeen = math.min(5, GS.evSeen + 1)
+                GS.noEv = 0
+            else
+                GS.noEv = GS.noEv + 1
+                if GS.noEv >= 4 then GS.evSeen = 0 end   -- kanıt kaynağı çalışmıyor: yalnızca modele güven
+            end
+        end
+
+        -- bekleme süresi öğrenme
+        local oldCd = GS.cd
+        if accepted then
+            GS.shots = GS.shots + 1
+            if GS.last > -50 then
+                local since = a.t - GS.last
+                if since > 0.3 and since < 12 then
+                    local est = since * 1.03
+                    if (not GS.cd) or est < GS.cd then GS.cd = math.clamp(est, 0.5, 6)
+                    elseif hasEv and a.wasReady then GS.cd = math.max(0.5, GS.cd * 0.94) end   -- yavaşça aşağı dene (reddedilirse geri çıkar)
+                end
+            end
+            GS.last, GS.lastProv = a.t, a.t
+        else
+            if GS.lastProv == a.t then GS.lastProv = -100 end
+            if (sigRej or hasEv) and a.wasReady and GS.last > -50 then
+                local since = a.t - GS.last
+                if since > 0.3 and since < 12 then
+                    GS.cd = math.clamp(math.max(GS.cd or GS.cdDefault, since * 1.1 + 0.05), 0.5, 6)
+                end
+            end
+        end
+
+        -- isabet / ıskalama öğrenme (yalnızca bizim atışımız, hedef bilgisi varsa)
+        local info = a.info
+        if accepted and info then
+            if hit then
+                GS.hits = GS.hits + 1
+            else
+                GS.misses = GS.misses + 1
+                local delta = 0
+                if info.hrp and info.hrp.Parent then
+                    local actual = posAt(info.hrp, a.t + a.rtt + 0.1)   -- sunucu atışı işlerken katilin gerçek konumu
+                    if actual then
+                        local e = actual - info.pos
+                        e = Vector3.new(e.X, 0, e.Z)
+                        local v = Vector3.new(info.vel.X, 0, info.vel.Z)
+                        local sp = v.Magnitude
+                        if sp >= 5 then
+                            local along = math.clamp(e:Dot(v.Unit) / sp, -0.25, 0.25)   -- saniye cinsinden hata
+                            delta = along * 0.6
+                            GS.leadBias = math.clamp(GS.leadBias + delta, -0.15, 0.4)
+                        else
+                            GS.pierceLearn = math.min(3, GS.pierceLearn + 1)   -- duran hedefi ıskaladı: duvar/mesafe → delici mod
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    -- oyunun kendi atış animasyonu / mermi ışını = atış kabul edildi kanıtı
+    local animConn, animRef
+    local function hookAnimator()
+        local ch = LocalPlayer.Character
+        local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+        local an = hum and hum:FindFirstChildOfClass("Animator")
+        if an ~= animRef then
+            if animConn then animConn:Disconnect() animConn = nil end
+            animRef = an
+            if an then
+                animConn = an.AnimationPlayed:Connect(function(track)
+                    local ok, looped, pri = pcall(function() return track.Looped, track.Priority end)
+                    if ok and not looped and pri and pri.Value >= Enum.AnimationPriority.Action.Value and pri.Value < 1000 then
+                        GS.evidence("anim")
+                    end
+                end)
+            end
+        end
+    end
+    bind(workspace.DescendantAdded, function(d)
+        local a = attempt
+        if not a or a.done or os.clock() - a.t > 0.7 then return end
+        if d:IsA("Beam") or d:IsA("Trail") then
+            if not d:FindFirstAncestor("EZRAGOX_FX") and not (LocalPlayer.Character and d:IsDescendantOf(LocalPlayer.Character)) then
+                GS.evidence("beam")
+            end
+        end
+    end)
+    task.spawn(function()
+        while alive do
+            pcall(function()
+                local g = Combat.findMyGun()
+                if g ~= gunRef then GS.attach(g) end
+                hookAnimator()
+            end)
+            task.wait(0.4)
+        end
+    end)
+
+    -- v9.66: pencereli hız kestirimi + kararlılık (yön değişimi / ani kalkış-duruş algısı)
+    --   döner: hız, kararlı_mı   (kısa pencere = güncel yön, uzun pencere = gürültü azaltma)
+    local function estVel(hrp)
+        local st = trk[hrp]
+        local h = st and st.h
+        local n = h and #h or 0
+        if n < 3 or os.clock() - h[n].t > 0.3 then return hrp.AssemblyLinearVelocity, true end
+        local last = h[n]
+        local function win(dt)
+            local first
+            for i = n - 1, 1, -1 do
+                first = h[i]
+                if last.t - h[i].t >= dt then break end
+            end
+            if not first then return nil end
+            local span = last.t - first.t
+            if span < 0.03 then return nil end
+            return (last.p - first.p) / span
+        end
+        local vs, vl = win(0.12), win(0.4)
+        if not vs then return hrp.AssemblyLinearVelocity, true end
+        vl = vl or vs
+        local hs, hl = Vector3.new(vs.X, 0, vs.Z), Vector3.new(vl.X, 0, vl.Z)
+        local stable = true
+        if hs.Magnitude > 3 and hl.Magnitude > 3 then
+            stable = hs.Unit:Dot(hl.Unit) > 0.85 and math.abs(hs.Magnitude / hl.Magnitude - 1) < 0.4
+        elseif math.abs(hs.Magnitude - hl.Magnitude) > 6 then
+            stable = false
+        end
+        local v = stable and (vs * 0.6 + vl * 0.4) or vs
+        if hs.Magnitude < 1.2 then v = Vector3.new(0, v.Y, 0) end   -- durmuş say: yatay tahmin yok
+        return v, stable
+    end
+
+    local function computeShot(m, mult, forcePierce)
         local ch = m.Character
         local hrp = ch and ch:FindFirstChild("HumanoidRootPart")
         local hum = ch and ch:FindFirstChildOfClass("Humanoid")
         if not hrp then return nil end
-        local part = (aim.mode == "Custom" and ch:FindFirstChild("Head")) or hrp
-        local lead = math.clamp(rttSec() + 0.08, 0.06, 0.5) * (mult or 1)
-        local v = hrp.AssemblyLinearVelocity
-        local s = trk[hrp]
-        if s and os.clock() - s.t < 0.3 and s.v.Magnitude > 1.5 then v = s.v end   -- ölçülen hız
+        local part = hrp   -- v9.66: en büyük ve ortadaki hedef (kafa küçük, ıskalatır)
+        if aim.mode == "Custom" then part = ch:FindFirstChild("Head") or hrp end   -- v9.73: Custom = kafa, Precise = gövde
+        local lead = math.clamp(rttSec() + 0.08 + GS.leadBias, 0.04, 0.6) * (mult or 1)   -- leadBias: öğrenilen düzeltme
+        local v, stable = estVel(hrp)
+        if not stable then lead = lead * 0.8 end   -- hareketi kararsızsa ileri tahmini biraz kıs
         local off = Vector3.new(v.X, 0, v.Z) * lead
         if off.Magnitude > 40 then off = off.Unit * 40 end
         local dy = 0
@@ -2842,43 +3573,163 @@ Combat.guard("Combat uzantısı 2", function()
         if gh and gh:IsA("BasePart") then from = gh.Position else local me = myHRP() from = me and me.Position end
         local dir = from and (pos - from) or Vector3.new(0, 0, -1)
         dir = dir.Magnitude > 0.1 and dir.Unit or Vector3.new(0, 0, -1)
-        if aim.pierce then
-            return pos + dir * 1.0, pos - dir * 1.5   -- Piercing: katilin önünden çık, gövdeden geç (duvar/mesafe yok)
+        -- delici mod: elle açıksa, ya da görüş hattı kapalıysa (duvar), ya da öğrenme "duran hedefi ıskalıyorsun" derse otomatik
+        local usePierce = aim.pierce or forcePierce   -- v9.77: Shoot Murderer (elle) her zaman güçlü hat; Silent Aim ayarı izlenir
+        if not usePierce then
+            if GS.pierceLearn >= 2 then
+                usePierce = true
+            elseif from then
+                local rp = RaycastParams.new()
+                rp.FilterType = Enum.RaycastFilterType.Exclude
+                rp.FilterDescendantsInstances = {LocalPlayer.Character, ch}
+                local okR, hitR = pcall(function() return workspace:Raycast(from, pos - from, rp) end)
+                if okR and hitR then usePierce = true end
+            end
         end
-        return pos + dir * 1.2, nil                   -- merkezden geçip biraz ötesine
+        local info = {plr = m, hrp = hrp, pos = pos, vel = v, lead = lead, pierce = usePierce, stable = stable}
+        if usePierce then
+            -- v9.66 DELİCİ MERMİ: hedef koşuyorsa mermi hattı katilin HAREKET YÖNÜNDE, tahmin noktasından geçecek şekilde uzatılır.
+            -- Böylece asıl ıskalama sebebi olan zamanlama/ping hatası (hedefin hattın biraz önünde/arkasında olması) vurmayı bozmaz;
+            -- yalnızca yanal sapma önemli kalır. Hat duvara değerse kısaltılır, yakında başka oyuncu varsa eski kısa hatta dönülür.
+            -- Kapatmak için: Combat.pierceAlong = false
+            local hv = Vector3.new(v.X, 0, v.Z)
+            if Combat.pierceAlong ~= false and (stable or forcePierce) and hv.Magnitude >= 3 then
+                local ldir = hv.Unit
+                local back = math.clamp(hv.Magnitude * 0.5, 3, 8)
+                local fwd = math.clamp(hv.Magnitude * 0.3, 1.5, 5)
+                if forcePierce then   -- v9.78: Shoot Murderer: daha uzun hat → zamanlama / ping hatasına çok daha toleranslı
+                    back = math.clamp(hv.Magnitude * 0.9, 4, 14)
+                    fwd = math.clamp(hv.Magnitude * 0.6, 3, 10)
+                    if not stable then back, fwd = back * 0.5, fwd * 0.5 end   -- yön değiştiriyorsa daha kısa
+                end
+                local okW, hw = pcall(function()
+                    local rpA = RaycastParams.new()
+                    rpA.FilterType = Enum.RaycastFilterType.Exclude
+                    rpA.FilterDescendantsInstances = {LocalPlayer.Character, ch}
+                    return workspace:Raycast(pos, -ldir * back, rpA)
+                end)
+                if okW and hw then back = math.max(0.8, (hw.Position - pos).Magnitude - 0.4) end
+                local a0, b0 = pos - ldir * back, pos + ldir * fwd
+                local ab = b0 - a0
+                local clear = true
+                for _, p in ipairs(Players:GetPlayers()) do
+                    if p ~= LocalPlayer and p ~= m and isAliveP(p) then
+                        local q = p.Character.HumanoidRootPart.Position
+                        local t = math.clamp((q - a0):Dot(ab) / math.max(ab:Dot(ab), 1e-4), 0, 1)
+                        if (a0 + ab * t - q).Magnitude < 4 then clear = false break end
+                    end
+                end
+                if clear then
+                    info.along, info.dTarget = true, b0
+                    return pos + dir * 1.0, a0, info
+                end
+            end
+            return pos + dir * 1.0, pos - dir * 1.5, info   -- katilin önünden çık, gövdeden geç (duvar/mesafe yok)
+        end
+        return pos + dir * 1.2, nil, info                   -- merkezden geçip biraz ötesine
     end
 
-    local bursting = false
-    local LEAD_MULT = {1.0, 0.8, 1.2, 1.0}
-    function Combat.shootThroughWalls(plr)
-        if not (plr and plr.Parent) then toast("Hedef bulunamadı") return end
-        if bursting then return end
-        bursting = true
-        task.spawn(function()
-            local okAll = pcall(function()
-                local gun = Combat.findMyGun()
-                if not gun then toast("Silahın yok") return end
-                -- görünmezken: gerçek karakter atış süresince hayaletin yerinde dursun
-                local inv = Ghost.active
+    -- v9.64 TEK KESİN ATIŞ: silah hazır olunca (bekleterek), en iyi tahminle, kabul edilene kadar (en çok 6 deneme)
+    local bursting, burstT, burstGen = false, 0, 0
+    local function smartShot(plr, gen, forcePierce)
+        local function stale() return gen ~= nil and burstGen ~= gen end   -- v9.67: yeni tıklama bu atış döngüsünün yerini aldı
+        local gun = Combat.findMyGun()
+        if not gun then Combat.shotToast("Silahın yok") return end
+        local inv = Ghost.active
+        if inv then Ghost.shotUntil = os.clock() + 1.2 end
+        local tStart = os.clock()
+        murdCache, murdStamp = plr, tStart   -- v9.77: hız ölçümü bu hedef için hemen başlasın (Silent Aim kapalıyken de)
+        if gun.Parent ~= LocalPlayer.Character then
+            -- v9.67: Silent Aim'in kapattığı silah (Tool.Enabled=false) ele alınırken geçici açılır; olmazsa bir kez daha dener,
+            -- yine olmazsa VAZGEÇMEZ (atış yine de denenir)
+            local wasOff = toolOff[gun]
+            if wasOff then pcall(function() gun.Enabled = true end) end
+            local okEq = Combat.equipTool(gun)
+            if not okEq then task.wait(0.05) okEq = Combat.equipTool(gun) end
+            if wasOff and takeoverActive() then pcall(function() gun.Enabled = false end) end
+            if not okEq then Combat.shotToast("Silah ele alınamadı, yine de deneniyor") end
+            task.wait(inv and 0.15 or 0.12)   -- silah sunucuda yerleşsin (bayat tahmin olmasın)
+        elseif inv then
+            task.wait(0.15)
+        end
+        -- v9.66: hazır değilse en çok 0.8 sn bekle; sonra yine de ateş edilir (aşağıdaki döngü reddedilirse tekrar dener)
+        do
+            local w0 = os.clock()
+            while alive and not stale() and isAliveP(plr) and not GS.ready() and os.clock() - w0 < 0.8 do
                 if inv then Ghost.shotUntil = os.clock() + 1.2 end
-                -- silah elde değilse al ve sunucuda yerleşmesini bekle (bayat tahmin olmasın)
-                local waitT = 0
-                if gun.Parent ~= LocalPlayer.Character then
-                    if not Combat.equipTool(gun) then return end
-                    waitT = 0.12
-                end
-                if inv then waitT = math.max(waitT, 0.15) end
-                if waitT > 0 then task.wait(waitT) end
-                for i = 1, 4 do
-                    if not alive or not isAliveP(plr) then break end
-                    local target, origin = computeShot(plr, LEAD_MULT[i])
-                    if not target then break end
-                    if not Combat.fireGunAt(target, origin) then break end
-                    task.wait(0.1)
-                end
-            end)
-            if Ghost.shotUntil then Ghost.shotUntil = os.clock() + 0.12 end   -- kısa süre sonra yine gizlen
-            bursting = false
+                task.wait(0.02)
+            end
+        end
+        -- v9.77 ISINMA: hız ölçümü için en az 4 konum örneği (≈0.1 sn) toplanmadan hesap yapılmaz (en çok 0.2 sn bekler)
+        do
+            local hrpW = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+            local w0 = os.clock()
+            while hrpW and alive and not stale() and isAliveP(plr) and os.clock() - w0 < 0.2 do
+                local st = trk[hrpW]
+                local hh = st and st.h
+                if hh and #hh >= 4 and os.clock() - hh[#hh].t < 0.1 then break end
+                if inv then Ghost.shotUntil = os.clock() + 1.2 end
+                task.wait(0.02)
+            end
+        end
+        -- v9.66: katilin hareketi kararsızsa (yön değiştiriyor / ani duruyor) en çok 0.25 sn bekle, kararlı anda vur
+        do
+            local hrp0 = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+            local w0 = os.clock()
+            while hrp0 and alive and not stale() and isAliveP(plr) and os.clock() - w0 < 0.25 do
+                local _, stable = estVel(hrp0)
+                if stable then break end
+                if inv then Ghost.shotUntil = os.clock() + 1.2 end
+                task.wait(0.02)
+            end
+        end
+        local accepted, deadline = 0, tStart + 25
+        for _ = 1, 10 do
+            if not alive or stale() or not isAliveP(plr) or os.clock() > deadline then break end
+            if not Combat.findMyGun() then break end
+            if inv and (Ghost.shotUntil or 0) < os.clock() + 0.3 then   -- gizliyken her atıştan önce gerçek karakter yanaşsın
+                Ghost.shotUntil = os.clock() + 1.2
+                task.wait(0.15)
+            end
+            local target, origin, info = computeShot(plr, 1, forcePierce)   -- her denemede konum/hız TAZE hesaplanır
+            if not target then break end
+            local a = GS.begin(info, "code")
+            if not Combat.fireGunAt(target, origin, info and info.dTarget) then Combat.shotToast("Atış gönderilemedi") break end
+            local t0 = os.clock()
+            while not a.done and not stale() and os.clock() - t0 < 1.5 do task.wait(0.02) end
+            if stale() then break end
+            if not Combat.autoRetry then break end   -- v9.73: TEK ATIŞ (tekrar ateş yok); sonuç yine de öğrenme için işlenir
+            if a.hit then break end
+            if a.accepted then
+                -- sunucu atışı kabul etti ama katil ölmedi = ıskaladı → bekleme bitince OTOMATİK tekrar vur (en çok 3 kabul edilen atış)
+                accepted = accepted + 1
+                if accepted >= 3 then break end
+                Combat.shotToast("Iskaladı, tekrar vuruluyor")
+                local w0 = os.clock()
+                local maxW = (GS.cd or GS.cdDefault) + 1.5
+                while alive and not stale() and isAliveP(plr) and os.clock() - w0 < maxW and not GS.ready() do task.wait(0.05) end
+                task.wait(0.1)   -- ölüm bilgisi gecikmiş olabilir: tekrar kontrol edilir (döngü başı isAliveP)
+            else
+                local w0 = os.clock()
+                while alive and os.clock() - w0 < 0.3 do task.wait(0.03) end
+            end
+        end
+    end
+
+    function Combat.shootThroughWalls(plr, force, forcePierce)
+        if not (plr and plr.Parent) then Combat.shotToast("Hedef bulunamadı") return end
+        -- v9.67: ELLE yapılan atışlar (tıklama / tuş / düğme: force=true) hiçbir zaman yutulmaz → süren eski atış döngüsünün yerini alır
+        -- (eskiden 20 sn'ye kadar tıklamalar boşa gidiyordu). Otomatik çağrılar (Trigger Bot) eskisi gibi süren atışı bölmez.
+        if bursting and os.clock() - burstT < 20 and not force then return end   -- 20 sn takılma emniyeti aynen duruyor
+        burstGen = burstGen + 1
+        local gen = burstGen
+        bursting, burstT = true, os.clock()
+        task.spawn(function()
+            pcall(smartShot, plr, gen, forcePierce)
+            if burstGen == gen then   -- bu arada yeni bir atış başladıysa durumu o yönetir
+                if Ghost.shotUntil then Ghost.shotUntil = os.clock() + 0.12 end   -- kısa süre sonra yine gizlen
+                bursting = false
+            end
         end)
     end
 
@@ -2890,12 +3741,41 @@ Combat.guard("Combat uzantısı 2", function()
         local me = myHRP()
         if not me then return end
         local aimed = LocalPlayer:GetMouse().Hit.Position
-        local murd = findMurderer()
+
+        -- v9.79: Silent Aim ve Prevent kapalı → katil araması / bekleme YOK, atış tıklama anında imlece gider
+        if not aim.silent and not aim.prevent then
+            lastShot = os.clock()
+            if not Combat.fireGunAt(aimed, nil, nil, true) then Combat.shotToast("Atış gönderilemedi") end
+            return
+        end
+
+        local murd = findMurderer(true)
         local mp = murd and murd.Character and murd.Character:FindFirstChild("HumanoidRootPart")
 
         if aim.silent and murd and mp then
             lastShot = os.clock()
-            Combat.shootThroughWalls(murd)
+            Combat.shootThroughWalls(murd, true)
+            return
+        end
+
+        -- v9.73: Silent Aim açık ama katil o an bulunamadı → imlece körlemesine ateş etmeden önce kısa süre ara (masuma gitmesin)
+        if aim.silent and not (murd and mp) then
+            lastShot = os.clock()
+            task.spawn(function()
+                local t0, mm = os.clock(), nil
+                while alive and os.clock() - t0 < 0.4 do
+                    mm = findMurderer(true)
+                    if mm and mm.Character and mm.Character:FindFirstChild("HumanoidRootPart") then break end
+                    mm = nil
+                    task.wait(0.05)
+                end
+                if not alive then return end
+                if mm then
+                    Combat.shootThroughWalls(mm, true)
+                elseif not Combat.fireGunAt(aimed, nil, nil, true) then
+                    Combat.shotToast("Atış gönderilemedi")
+                end
+            end)
             return
         end
 
@@ -2904,16 +3784,51 @@ Combat.guard("Combat uzantısı 2", function()
                 if p ~= LocalPlayer and p ~= murd and isAliveP(p) then
                     local ip = p.Character.HumanoidRootPart.Position
                     local di, dm = (ip - aimed).Magnitude, (mp.Position - aimed).Magnitude
-                    if di < 8 and di < dm then toast("Masum vurulmasın diye atış iptal") return end
+                    if di < 8 and di < dm then Combat.shotToast("Masum vurulmasın diye atış iptal") return end
                 end
             end
         end
         lastShot = os.clock()
-        Combat.fireGunAt(aimed, nil)
+        if not Combat.fireGunAt(aimed, nil, nil, true) then Combat.shotToast("Atış gönderilemedi") end
+    end
+
+    -- v9.67 GÜVENCE (Silent Aim ve Prevent KAPALIYKEN): tıklama silaha ulaştı (Tool.Activated) ama oyunun kendi silah scripti
+    -- 0.3 sn içinde hiçbir atış belirtisi (ses / animasyon / mermi izi) vermediyse atışı biz imlece göndeririz.
+    -- Silah bekleme süresindeyse (hazır değil) hiçbir şey yapmaz; çift atış olsa bile sunucu bekleme süresinden dolayı reddeder.
+    -- Kapatmak için: Combat.vanillaFallback = false
+    -- v9.77 (Silent Aim KAPALIYKEN "bazen ateş etmiyor" düzeltmesi): tıklamada oyunun kendi silah scripti atış belirtisi vermezse
+    -- (ses / animasyon / mermi izi) atışı biz TIKLAMA ANINDAKİ imleç hedefine göndeririz. Artık "silah hazır mıydı" modeline BAĞLI DEĞİL
+    -- (model yanlışsa atış kayboluyordu); bekleme süresindeyse sunucu zaten reddeder. Bekleme süresi pinge göre (0.25–0.55 sn).
+    -- Katile yönlendirme YOK: yalnızca imlecin gösterdiği yere. Kapatmak için: Combat.vanillaFallback = false
+    function Combat.vanillaWatch(a)
+        if Combat.vanillaFallback == false or takeoverActive() then return end
+        local t0 = a.t
+        local aimedAtClick
+        pcall(function() aimedAtClick = LocalPlayer:GetMouse().Hit.Position end)
+        local dly = math.clamp(rttSec() * 0.8 + 0.15, 0.25, 0.55)
+        task.delay(dly, function()
+            if not alive or takeoverActive() or not aimedAtClick then return end
+            if GS.evSrc ~= nil and GS.evT >= t0 - 0.05 then return end   -- oyunun kendi atışı çalıştı
+            if os.clock() - lastShot < 0.6 then return end
+            local ch = LocalPlayer.Character
+            if not (ch and ch:FindFirstChild("Gun")) then return end
+            -- oyunun silah scripti tıklamaya cevap vermedi: bizim kapatıp açık bırakmadığımızdan emin ol (varsa onar)
+            if next(disabledByUs) ~= nil or next(toolOff) ~= nil then pcall(restoreScripts) end
+            lastShot = os.clock()
+            if not Combat.fireGunAt(aimedAtClick, nil, nil, true) then Combat.shotToast("Atış gönderilemedi") end
+        end)
     end
 
     -- v9.24: tıklama "gpe" yüzünden kaçmasın. Yalnızca GERÇEK bir düğmenin / menünün / yazı kutusunun üstündeyse atış yapılmaz.
     local GuiSvc = game:GetService("GuiService")
+    -- v9.67: tamamen görünmez + içi boş (şeffaf, yazısız / resimsiz, çocuğu olmayan) tıklama alanları gerçek düğme sayılmaz
+    -- (imlecin altındaki böyle bir alan Silent Aim atışını sessizce engelleyebiliyordu)
+    local function seeThrough(o)
+        if o.BackgroundTransparency < 0.98 then return false end
+        if o:IsA("TextButton") and o.Text ~= "" and o.TextTransparency < 0.98 then return false end
+        if o:IsA("ImageButton") and o.Image ~= "" and o.ImageTransparency < 0.98 then return false end
+        return o:FindFirstChildWhichIsA("GuiObject", true) == nil
+    end
     local function clickBlocked()
         if UserInputService:GetFocusedTextBox() then return true end
         local m = UserInputService:GetMouseLocation()
@@ -2928,7 +3843,12 @@ Combat.guard("Combat uzantısı 2", function()
             local ok, objs = pcall(function() return pg:GetGuiObjectsAtPosition(m.X - inset.X, m.Y - inset.Y) end)
             if ok and objs then
                 for _, o in ipairs(objs) do
-                    if (o:IsA("TextButton") or o:IsA("ImageButton")) and o.Visible and o.Active then return true end
+                    if (o:IsA("TextButton") or o:IsA("ImageButton")) and o.Visible and o.Active and not seeThrough(o) then
+                        -- v9.66: ekranın ~%30'undan fazlasını kaplayan düğme (tam ekran örtü vb.) gerçek bir düğme sayılmaz
+                        local cam, osz = workspace.CurrentCamera, o.AbsoluteSize
+                        local vs = cam and cam.ViewportSize
+                        if not (vs and osz.X * osz.Y > vs.X * vs.Y * 0.3) then return true end
+                    end
                 end
             end
         end
@@ -2987,10 +3907,25 @@ Combat.guard("Combat uzantısı 2", function()
     function Combat.setPrevent(v) aim.prevent = v and true or false refreshTakeover() return true end
 
     -- vur: katile doğrudan atış (duvar/mesafe yok sayılır)
-    function Combat.shootMurderer()
-        local m = findMurderer()
-        if not m then toast("Katil bulunamadı") return end
-        Combat.shootThroughWalls(m)
+    local murdWait = false
+    Combat.shootPierce = true   -- v9.77: Shoot Murderer (elle) hep delici/güçlü hatla vurur; Silent Aim ayarından BAĞIMSIZ. Kapatmak için false.
+    function Combat.shootMurderer(isAuto)
+        local m = findMurderer(true)
+        if m then Combat.shootThroughWalls(m, not isAuto, (not isAuto) and Combat.shootPierce ~= false) return end   -- elle (tuş / düğme) = zorunlu atış; Trigger Bot (isAuto) = eski davranış
+        if isAuto then Combat.shotToast("Katil bulunamadı") return end
+        if murdWait then return end
+        -- v9.67: katil henüz bulunamadıysa (rol verisi / bıçak geç göründü) VAZGEÇME: 1.5 sn boyunca sık sık yeniden dene, bulunca VUR
+        murdWait = true
+        task.spawn(function()
+            local t0, mm = os.clock(), nil
+            while alive and os.clock() - t0 < 1.5 do
+                mm = findMurderer(true)
+                if mm then break end
+                task.wait(0.06)
+            end
+            murdWait = false
+            if mm then Combat.shootThroughWalls(mm, true, Combat.shootPierce ~= false) else Combat.shotToast("Katil bulunamadı") end
+        end)
     end
 
     -- Trigger Bot
@@ -3007,7 +3942,8 @@ Combat.guard("Combat uzantısı 2", function()
             if not alive or now < nextScan or now - lastShot < 0.35 then return end
             nextScan = now + 0.08
             if not Combat.findMyGun() then return end
-            local m = findMurderer()
+            if Combat.GunState and not Combat.GunState.ready() then return end   -- v9.64: yalnızca silah hazırken
+            local m = findMurderer(true)
             local mch = m and m.Character
             local mp = mch and mch:FindFirstChild("HumanoidRootPart")
             if not mp then return end
@@ -3028,7 +3964,7 @@ Combat.guard("Combat uzantısı 2", function()
             end
             if ok then
                 lastShot = os.clock()
-                Combat.shootMurderer()
+                Combat.shootMurderer(true)
             end
         end)
         return true
@@ -3348,35 +4284,45 @@ Combat.guard("Combat uzantısı 3", function()
     -- HERKESİ KES (tek seferlik ya da sürekli) – mesafe sınırı yok, ışınlanma yok
     ------------------------------------------------------------------
     local allTok = 0
-    -- v9.45: HERKESİ KES = yaşayan herkese SIRAYLA ışınlan + kes (en yakından başlar), bitince eski yerine dön.
-    -- Arkadaş / muaf listendekiler atlanır.
+    -- v9.69: HERKESİ KES = her oyuncuya TEK deneme. Yaşayanların listesi BİR kez çıkarılır (en yakından başlayıp en yakın komşuya
+    -- doğru), her biri için yanına ışınlan + BİR kesme vuruşu + kısa bekleme; öldü ya da ölmedi, sıradakine geçilir (bir kişide
+    -- asılı kalmaz, aynı kişiye geri dönmez). Liste bitince eski yerine dönülür ve işlem biter. Arkadaş / muaf listendekiler atlanır.
     local function sweepAll(my)
         local startCF = (myHRP() and myHRP().CFrame) or nil
-        local skip, t0 = {}, os.clock()
         pcall(function()
-            while alive and allTok == my and os.clock() - t0 < 90 do
-                local me0 = myHRP()
-                if not me0 then break end
-                local target, best
-                for _, pl in ipairs(Players:GetPlayers()) do
-                    if pl ~= LocalPlayer and isAliveP(pl) and not Combat.isFriend(pl) and not (skip[pl] and os.clock() - skip[pl] < 4) then
-                        local d = (pl.Character.HumanoidRootPart.Position - me0.Position).Magnitude
-                        if not best or d < best then target, best = pl, d end
-                    end
+            local me0 = myHRP()
+            if not me0 then return end
+            local list = {}
+            for _, pl in ipairs(Players:GetPlayers()) do
+                if pl ~= LocalPlayer and isAliveP(pl) and not Combat.isFriend(pl) then list[#list + 1] = pl end
+            end
+            local order, cur = {}, me0.Position
+            while #list > 0 do
+                local bi, bd
+                for i, pl in ipairs(list) do
+                    local hr = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
+                    local d = hr and (hr.Position - cur).Magnitude or math.huge
+                    if not bd or d < bd then bi, bd = i, d end
                 end
-                if not target then break end
-                local t1, killed = os.clock(), false
-                while alive and allTok == my and os.clock() - t1 < 2.5 do
-                    if not isAliveP(target) then killed = true break end
+                local pl = table.remove(list, bi)
+                order[#order + 1] = pl
+                local hr = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
+                if hr then cur = hr.Position end
+            end
+            local t0 = os.clock()
+            for _, target in ipairs(order) do
+                if not alive or allTok ~= my or os.clock() - t0 > 30 then break end   -- 30 sn genel emniyet
+                if isAliveP(target) then
+                    local w0 = os.clock()
+                    while worker and os.clock() - w0 < 0.6 do task.wait(0.05) end   -- elle başlatılmış kesme varsa bitmesini bekle
                     local me = myHRP()
                     if not me then break end
                     me.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 2.5)
                     me.AssemblyLinearVelocity = Vector3.zero
                     me.AssemblyAngularVelocity = Vector3.zero
-                    pcall(Combat.stabQuick, target)
-                    task.wait(0.1)
+                    pcall(strikeOne, target)   -- TEK deneme
+                    task.wait(0.08)
                 end
-                if not killed then skip[target] = os.clock() end
             end
         end)
         local me = myHRP()
@@ -3391,14 +4337,18 @@ Combat.guard("Combat uzantısı 3", function()
         local my = allTok
         task.spawn(function() sweepAll(my) end)
     end
+    -- anahtar açılınca: tek tur yapılır, bitince anahtar kendiliğinden kapanır (tekrar tekrar dönmez)
     function Combat.setStabAll(v)
         allTok = allTok + 1
         if not v then return true end
         local my = allTok
         task.spawn(function()
-            while alive and allTok == my do
-                if Combat.findMyKnife() then sweepAll(my) end
-                task.wait(0.3)
+            if alive and allTok == my and Combat.findMyKnife() then sweepAll(my) end
+            if alive and allTok == my then
+                pcall(function()
+                    local t = ui.toggles.staball
+                    if t and t.Get() then t.Set(false) end
+                end)
             end
         end)
         return true
@@ -3723,7 +4673,7 @@ do
             buttons[#buttons + 1] = {text = "Kes", fn = function() Combat.stabHere(targetPlr) end}
         elseif (my == "Sheriff" or my == "Hero") and tRole == "Murderer" then
             buttons[#buttons + 1] = {text = "Işınlan", fn = function() TP.toPlayer(targetPlr) end}
-            buttons[#buttons + 1] = {text = "Vur", fn = function() Combat.shootThroughWalls(targetPlr) end}
+            buttons[#buttons + 1] = {text = "Vur", fn = function() Combat.shootThroughWalls(targetPlr, true, Combat.shootPierce ~= false) end}
         else
             buttons[#buttons + 1] = {text = "Işınlan", fn = function() TP.toPlayer(targetPlr) end}
             buttons[#buttons + 1] = {text = "Uçur", fn = function() Combat.fling(targetPlr) end}
@@ -4221,7 +5171,7 @@ do
         strikeFx(pos, (mch and mch.Parent) and mch or nil)
     end
 
-    local function onShot(tool, aimPos)
+    local function onShot(tool, aimPos, cursorShot)
         local now = os.clock()
         if now - lastShot < 0.35 then return end
         lastShot = now
@@ -4246,8 +5196,10 @@ do
             hitPos = res and res.Position or (ray.Origin + ray.Direction * 500)
         end
 
-        -- MERMİ İZİ: silahın ucundan KATİLE doğru (katil canlıysa gövdesine; değilse nişan noktasına)
-        local endPos = mAlive and mhrp.Position or hitPos
+        -- MERMİ İZİ (v9.78): elle / imlece giden atışta iz BENİM NİŞAN ALDIĞIM yere gider (Silent Aim kapalıyken katile çizilmez);
+        -- yalnızca kodla KATİLE atılan atışlarda (Silent Aim, Shoot Murderer, Vur, Trigger) katilin gövdesine çizilir
+        local endPos = hitPos
+        if aimPos ~= nil and not cursorShot and mAlive then endPos = mhrp.Position end
         local origin
         if Ghost.active and gHrp and gHrp.Parent then
             origin = gHrp.Position + Vector3.new(0, 1.5, 0)
@@ -4258,14 +5210,15 @@ do
                 origin = (head and head.Position) or cam.CFrame.Position
             end
         end
-        if GunFx.trail then drawTrail(origin, endPos) end
+        local GSx = Combat.GunState
+        if GunFx.trail and (not (GSx and GSx.fxOK) or GSx.fxOK()) then drawTrail(origin, endPos) end   -- v9.64: bekleme süresindeyken iz çizilmez
 
         if GunFx.strike and mAlive then task.spawn(watchKill, mp) end
     end
 
     -- kodla yapılan atışlar (Silent Aim, Duvar Arkası, Katile Vur) da efektleri tetikler
-    function Combat.onGunFired(gun, pos)
-        if GunFx.trail or GunFx.strike then onShot(gun, pos) end
+    function Combat.onGunFired(gun, pos, cursorShot)
+        if GunFx.trail or GunFx.strike then onShot(gun, pos, cursorShot) end
     end
 
     local hooked, watchConns, charConn = {}, {}, nil
@@ -4381,7 +5334,7 @@ do
         end
         for _, d in ipairs(root:GetDescendants()) do
             n = n + 1
-            if n % 3000 == 0 then task.wait() end
+            if n % 32 == 0 then budgetYield() end
             if d:IsA("BillboardGui") or d:IsA("SurfaceGui") then
                 local part = d.Adornee or d.Parent
                 if part and part:IsA("BasePart") and not inCharacter(d) then
@@ -4552,10 +5505,14 @@ do
     local function padInfo(p, idx)
         if p.mapName and p.mapName ~= "" then
             local v = 0
+            -- v9.78: oy sayısı hem tabeladaki yazıdan hem değer nesnesinden okunur, BÜYÜĞÜ alınır (biri bayat / okunamaz olsa da oylar görünür)
+            if p.voteLbl and p.voteLbl.Parent then
+                local n = string.match(tostring(p.voteLbl.Text), "%d+")
+                if n then v = math.max(v, tonumber(n) or 0) end
+            end
             if p.votesVal and p.votesVal.Parent then
-                v = tonumber(p.votesVal.Value) or 0
-            elseif p.voteLbl and p.voteLbl.Parent then
-                v = tonumber(string.match(tostring(p.voteLbl.Text), "%d+")) or 0
+                local okv, val = pcall(function() return p.votesVal.Value end)
+                if okv then v = math.max(v, tonumber(val) or 0) end
             end
             return p.mapName, v
         end
@@ -4903,7 +5860,7 @@ do
     VX.nameCache, VX.nameBusy = {}, {}
 
     function VX.guiImages()
-        if os.clock() - (VX.giStamp or -100) < 3 then return VX.giCache or {} end
+        if os.clock() - (VX.giStamp or -100) < 6 then return VX.giCache or {} end   -- v9.56: 3 -> 6 sn
         VX.giStamp = os.clock()
         local out = {}
         local pg = LocalPlayer:FindFirstChildOfClass("PlayerGui")
@@ -4911,7 +5868,7 @@ do
             local n = 0
             for _, d in ipairs(pg:GetDescendants()) do
                 n = n + 1
-                if n % 2000 == 0 then task.wait() end
+                if n % 32 == 0 then budgetYield() end
                 if (d:IsA("ImageLabel") or d:IsA("ImageButton")) and tostring(d.Image) ~= "" and d.Visible
                     and d.AbsoluteSize.X >= 40 and not d:IsDescendantOf(gui) then
                     local a = d
@@ -4989,7 +5946,7 @@ do
                     local n = 0
                     for _, d in ipairs(root:GetDescendants()) do
                         n = n + 1
-                        if n % 1500 == 0 then task.wait() end
+                        if n % 32 == 0 then budgetYield() end
                         if string.lower(d.Name) == key and not d:IsDescendantOf(gui) then
                             local ok, r = pcall(VX.imageOf, d)
                             if ok and r then found = r break end
@@ -5008,7 +5965,7 @@ do
         local list = cur()
         local n = #list
         if n < 2 then return nil end
-        if os.clock() - VX.signStamp > 1.5 then
+        if os.clock() - VX.signStamp > ((#signList > 0) and 8 or 2.5) then   -- v9.56: tabelalar bulunduysa 8 sn'de bir (tüm lobi taraması seyrek)
             VX.signStamp = os.clock()
             refreshSigns()
         end
@@ -5316,18 +6273,20 @@ do
     -- kart üstündeki ad / resim / oy sayısını yerinde güncelle (kartı yeniden kurmadan)
     local function refreshTiles()
         for i, t in pairs(tiles) do
-            local p = cur()[i]
-            if p then
-                local nm, votes = padInfo(p, i)
-                if t.name.Text ~= nm then t.name.Text = nm end
-                t.votes.Text = tostring(votes)
-                local e = voteImgs[i]
-                local id = (e and e.id) or ""
-                if t.img.Image ~= id then t.img.Image = id end
-                if e and e.ro and t.img.ImageRectOffset ~= e.ro then
-                    t.img.ImageRectOffset, t.img.ImageRectSize = e.ro, e.rs or Vector2.zero
+            pcall(function()   -- v9.78: bir karedeki hata diğerlerinin (özellikle oy sayısının) güncellenmesini engellemesin
+                local p = cur()[i]
+                if p then
+                    local nm, votes = padInfo(p, i)
+                    if t.name.Text ~= nm then t.name.Text = nm end
+                    t.votes.Text = tostring(votes)
+                    local e = voteImgs[i]
+                    local id = (e and e.id) or ""
+                    if t.img.Image ~= id then t.img.Image = id end
+                    if e and e.ro and t.img.ImageRectOffset ~= e.ro then
+                        t.img.ImageRectOffset, t.img.ImageRectSize = e.ro, e.rs or Vector2.zero
+                    end
                 end
-            end
+            end)
         end
         if running then refreshStatus() end
     end
@@ -5364,7 +6323,7 @@ do
             loaded = ok and l and true or false
         end
         -- yüklenme durumu okunamazsa / uzun sürerse 1.2 sn sonra hazır say (kimlik geçerli)
-        if loaded or os.clock() - pr.t > 1.2 then
+        if loaded or os.clock() - pr.t > 0.3 then   -- v9.70: 1.2 -> 0.3 sn (panel geç gelmesin; resim sonradan kendiliğinden dolar)
             pr.done = true
             if pr.lbl then pcall(function() pr.lbl:Destroy() end) pr.lbl = nil end
             return true
@@ -5381,12 +6340,53 @@ do
         return ok
     end
 
+    -- v9.70 OLAY TABANLI UYANDIRMA: tabela adı / oylama değeri / resim değişince ya da bir harita modeli kaldırılınca
+    -- döngü beklemeden HEMEN taranır (eskiden 0.5 sn'lik yoklama + 0.5 sn'lik harita kontrolü + 1.2 sn resim beklemesi vardı).
+    VX.wake, VX.matchForce, VX.hookedFolder, VX.wsHooked = false, false, nil, false
+    VX.hookConns = {}
+    VX.hooked = setmetatable({}, {__mode = "k"})
+    local function wakeNow() VX.wake = true end
+    local function hookInst(d)
+        if VX.hooked[d] then return end
+        VX.hooked[d] = true
+        local okc, c = pcall(function()
+            if d:IsA("ValueBase") then return d.Changed:Connect(wakeNow)
+            elseif d:IsA("TextLabel") then return d:GetPropertyChangedSignal("Text"):Connect(wakeNow)
+            elseif d:IsA("ImageLabel") or d:IsA("ImageButton") then return d:GetPropertyChangedSignal("Image"):Connect(wakeNow)
+            elseif d:IsA("SurfaceGui") then return d:GetPropertyChangedSignal("Enabled"):Connect(wakeNow)
+            elseif d:IsA("Decal") or d:IsA("Texture") then return d:GetPropertyChangedSignal("Texture"):Connect(wakeNow) end
+        end)
+        if okc and c then VX.hookConns[#VX.hookConns + 1] = c end
+    end
+    local function hookAll()
+        if not VX.wsHooked then
+            VX.wsHooked = true
+            VX.hookConns[#VX.hookConns + 1] = workspace.ChildRemoved:Connect(function() VX.matchForce = true VX.wake = true end)
+            VX.hookConns[#VX.hookConns + 1] = workspace.ChildAdded:Connect(function() VX.matchForce = true VX.wake = true end)
+        end
+        local f = getVoteFolder()
+        if f and VX.hookedFolder ~= f then
+            VX.hookedFolder = f
+            for _, d in ipairs(f:GetDescendants()) do hookInst(d) end
+            VX.hookConns[#VX.hookConns + 1] = f.DescendantAdded:Connect(function(d) hookInst(d) VX.wake = true end)
+            VX.hookConns[#VX.hookConns + 1] = f.DescendantRemoving:Connect(wakeNow)
+        end
+    end
+    local function unhookAll()
+        for _, c in ipairs(VX.hookConns) do pcall(function() c:Disconnect() end) end
+        VX.hookConns, VX.hookedFolder, VX.wsHooked = {}, nil, false
+        VX.hooked = setmetatable({}, {__mode = "k"})
+    end
+    VX.unhookAll = unhookAll
+
     -- ANA DÖNGÜ: yalnızca LOBİDEYKEN çalışır • 3 harita resmi geldi → panel • resimler gitti → panel kapanır + oy durur
     local function loop(my)
         local inMatch, lastMatchCheck = false, 0
         while alive and MapVote.on and token == my do
             local now = os.clock()
-            if now - lastMatchCheck > 0.5 then    -- maç içi kontrolü yarım saniyede bir
+            pcall(hookAll)
+            if VX.matchForce or now - lastMatchCheck > 0.2 then    -- maç içi kontrolü: 0.2 sn'de bir ya da harita eklenip/kaldırılınca hemen
+                VX.matchForce = false
                 lastMatchCheck = now
                 local okm, r = pcall(mapActive)
                 inMatch = okm and r or false
@@ -5399,7 +6399,28 @@ do
                 VX.lobbySince = nil
             end
             if token ~= my or not MapVote.on then return end
-            if imgs and not allImgsReady(imgs) then imgs = nil end   -- resimler gelmeden kart açılmaz
+            -- v9.77: panel resimlerin YÜKLENMESİNİ BEKLEMEZ: haritalar (ad / resim kimliği) belirlenir belirlenmez açılır; resimler
+            -- arkada yüklenir ve kendiliğinden dolar. allImgsReady yalnızca ön yüklemeyi başlatır / bitirir.
+            -- v9.78: panel YALNIZCA oylama pedlerindeki harita FOTOĞRAFLARI görününce açılır: her pedin resmi var, görünür ve 3 resim birbirinden farklı
+            if imgs then
+                local okImg, seenK = #imgs >= 2, {}
+                if okImg then
+                    for _, e in ipairs(imgs) do
+                        local id = e.id
+                        if type(id) ~= "string" or id == "" then okImg = false break end
+                        if e.imgInst then
+                            local ins = e.imgInst
+                            local isDecal = ins:IsA("Decal") or ins:IsA("Texture")
+                            local okv, vis = pcall(instImage, {inst = ins, decal = isDecal})
+                            if not (okv and vis) then okImg = false break end
+                        end
+                        local k = id .. "|" .. tostring(e.ro or "") .. "|" .. tostring(e.rs or "")
+                        if seenK[k] then okImg = false break end
+                        seenK[k] = true
+                    end
+                end
+                if okImg then pcall(allImgsReady, imgs) else imgs = nil end
+            end
             if imgs then
                 local ids = {}
                 for i, e in ipairs(imgs) do ids[i] = e.name end
@@ -5423,7 +6444,10 @@ do
                 voteEnded, endedSig = false, nil
                 if card or running or padSig ~= "" then hideAll() end
             end
-            task.wait(card and 0.2 or 0.3)   -- HAFİF: boştayken tarama 0.12 -> 0.3 sn
+            -- bekleme: olay gelirse (VX.wake) hemen uyanır; yoksa kartı yokken 0.12 sn, varken 0.2 sn
+            local waitT, w0 = card and 0.2 or 0.12, os.clock()
+            while alive and MapVote.on and token == my and not VX.wake and os.clock() - w0 < waitT do task.wait(0.03) end
+            VX.wake = false
         end
     end
 
@@ -5439,6 +6463,15 @@ do
                     voteEnded, voteEndStamp, endedSig = true, os.clock(), curSig
                     if MapVote.on then hideAll() end
                 end)
+            end
+        end
+        -- v9.77: oylama / harita / lobi ile ilgili olaylar gelince döngü beklemeden HEMEN uyanıp taranır (panel geç gelmesin)
+        for _, r in ipairs(gp:GetChildren()) do
+            if r:IsA("RemoteEvent") and r.Name ~= "LoadingMap" and r.Name ~= "RoundStart" then
+                local ln = string.lower(r.Name)
+                if ln:find("vot", 1, true) or ln:find("map", 1, true) or ln:find("lobby", 1, true) or ln:find("intermission", 1, true) then
+                    bind(r.OnClientEvent, function() VX.wake = true VX.matchForce = true end)
+                end
             end
         end
     end)
@@ -5573,7 +6606,7 @@ do
             local k, cnt = 0, 0
             for _, d in ipairs(lobby:GetDescendants()) do
                 k = k + 1
-                if k % 3000 == 0 then task.wait() end
+                if k % 32 == 0 then budgetYield() end
                 if cnt < 70 then
                     if d:IsA("Decal") or d:IsA("Texture") then
                         cnt = cnt + 1 add(imgLine(d, d.Parent:IsA("BasePart") and d.Parent or nil))
@@ -5602,6 +6635,7 @@ do
             task.spawn(loop, token)
         else
             hideAll()
+            pcall(VX.unhookAll)
         end
         return true
     end
@@ -5636,11 +6670,15 @@ end
 ---------------------------------------------------------------------
 -- TUŞ ATAMA SİSTEMİ
 ---------------------------------------------------------------------
-local binds = {menu = Enum.KeyCode.G}   -- id -> KeyCode
+local binds = {menu = Enum.KeyCode.G}   -- id -> KeyCode (ya da Enum.UserInputType.MouseButton3 = orta tuş)
 for id, name in pairs(Config.saved.binds) do   -- kayıtlı tuş atamaları
     if type(id) == "string" and type(name) == "string" then
-        local ok, kc = pcall(function() return Enum.KeyCode[name] end)
-        if ok and kc and kc ~= Enum.KeyCode.Unknown then binds[id] = kc end
+        if name == "MouseButton3" then
+            binds[id] = Enum.UserInputType.MouseButton3   -- v9.70: ORTA TUŞ (fare tekeri tıklaması)
+        else
+            local ok, kc = pcall(function() return Enum.KeyCode[name] end)
+            if ok and kc and kc ~= Enum.KeyCode.Unknown then binds[id] = kc end
+        end
     end
 end
 local actions = {}                      -- id -> tek seferlik eylem (teleport vb.)
@@ -5656,6 +6694,7 @@ local KEYNAMES = {
     Delete = "Del", Home = "Hm", PageUp = "PgU", PageDown = "PgD", BackSlash = "\\",
     Slash = "/", Comma = ",", Period = ".", Semicolon = ";", Quote = "'",
     LeftBracket = "[", RightBracket = "]", Backquote = "`",
+    MouseButton3 = "MB3",   -- orta tuş
 }
 local function shortName(kc)
     local n = KEYNAMES[kc.Name]
@@ -6965,8 +8004,7 @@ do
                 for p, v in pairs(props) do pcall(function() inst[p] = v end) end
                 orig[inst] = nil
             end
-            if i % 1200 == 0 then
-                task.wait()
+            if i % 32 == 0 and budgetYield() then
                 if my ~= gen then return false end
             end
         end
@@ -6994,8 +8032,7 @@ do
                 for _, d in ipairs(top:GetDescendants()) do
                     pcall(applyInst, d, lv)
                     n = n + 1
-                    if n % 1500 == 0 then
-                        task.wait()
+                    if n % 32 == 0 and budgetYield() then
                         if my ~= gen or not Fps.on then return end
                     end
                 end
@@ -7295,7 +8332,7 @@ do
                 for i = 1, #list do
                     if not isOn(my) then return end
                     pcall(onGuiAdded, list[i], my)
-                    if i % 300 == 0 then task.wait() end
+                    if i % 32 == 0 then budgetYield() end
                 end
             end)
 
@@ -7756,10 +8793,16 @@ Combat.guard("Çeşitler sekmesi", function()
         return true
     end
     -- menüdeki şaka bombası yazısı, menü açık mı, menünün kutusu
+    local scanT, scanL, scanO, scanB = 0, nil, false, nil
     local function scanMenu()
+        -- v9.59 PERFORMANS: tüm PlayerGui'yi HER KARE taramak yerine en fazla 0.06 sn'de bir tara (lobiye her girişteki FPS düşüşü)
+        local nowS = os.clock()
+        if nowS - scanT < 0.06 and (scanL == nil or scanL.Parent) then return scanL, scanO, scanB end
+        scanT = nowS
+        scanL, scanO, scanB = nil, false, nil
         local pgui = LocalPlayer:FindFirstChildOfClass("PlayerGui")
         if not pgui then return nil, false, nil end
-        local label, title
+        local label, title, nameLabel
         for _, d in ipairs(pgui:GetDescendants()) do
             if d:IsA("TextLabel") or d:IsA("TextButton") then
                 local t = d.Text
@@ -7769,7 +8812,12 @@ Combat.guard("Çeşitler sekmesi", function()
                     if label and title then break end
                 end
             end
+            -- v9.72: yazısı farklı/boş olsa bile GUI nesnesinin ADI şaka/prank ise (yedek)
+            if not nameLabel and d:IsA("GuiObject") and isPrankName(d.Name) and not d:IsDescendantOf(gui) and shown(d) then
+                nameLabel = d
+            end
         end
+        label = label or nameLabel
         local box
         if label then
             local a, top = label.Parent, nil
@@ -7780,6 +8828,7 @@ Combat.guard("Çeşitler sekmesi", function()
             end
             box = box or top
         end
+        scanL, scanO, scanB = label, (label ~= nil or title ~= nil), box
         return label, (label ~= nil or title ~= nil), box
     end
     -- menüyü şeffaf yap (özgün değerler saklanır)
@@ -7818,6 +8867,13 @@ Combat.guard("Çeşitler sekmesi", function()
     end
     -- yazının bulunduğu kutudaki TEK rakam etiketi = slot numarası
     local function slotOf(label)
+        do   -- v9.72: etiket bir kutuysa (ad ile bulunduysa) rakam kendi içinde olabilir
+            local found, cnt = nil, 0
+            for _, d in ipairs(label:GetDescendants()) do
+                if d:IsA("TextLabel") and d.Text:match("^%s*%d%s*$") then found, cnt = tonumber(d.Text:match("%d")), cnt + 1 end
+            end
+            if cnt == 1 then return found, label end
+        end
         local a = label.Parent
         for _ = 1, 5 do
             if not a or a:IsA("LayerCollector") then break end
@@ -7840,20 +8896,8 @@ Combat.guard("Çeşitler sekmesi", function()
         if findTool() then return true end
         busy = true
         local ok = false
-        local function dropIt()   -- ele alınmışsa hemen bırak (yalnızca envantere eklensin)
-            local c = LocalPlayer.Character
-            local h = c and c:FindFirstChildOfClass("Humanoid")
-            if h then pcall(function() h:UnequipTools() end) end
-        end
-        local guardConn
-        do
-            local c = LocalPlayer.Character
-            if c then
-                guardConn = c.ChildAdded:Connect(function(t)
-                    if t:IsA("Tool") and isPrankName(t.Name) then dropIt() end   -- elime geldiği AN bırak
-                end)
-            end
-        end
+        -- v9.76: bomba eklendikten sonra ELDEN GERİ ALMA işlemi (UnequipTools / 2. slota basma / slot düğmesine tıklama / ChildAdded bekçisi)
+        --         KALDIRILDI: oyunu kasıyordu. Bomba eklenince eline gelirse öyle kalır.
         pcall(function()
             local boxSeen
             local function poll(maxT)
@@ -7868,10 +8912,21 @@ Combat.guard("Çeşitler sekmesi", function()
             end
             fastKey(Enum.KeyCode.T)                              -- menüyü aç
             RunService.RenderStepped:Wait()
+            -- v9.72: bomba hangi sırada / sayfada olursa olsun bulunur: 1. sayfa → E ile ileri (5 sayfa) → Q ile geri (5 sayfa)
             local label = poll(0.9)
-            if not label then                                    -- 2. sayfada olabilir: E ile sonraki sayfa
-                fastKey(Enum.KeyCode.E)
-                label = poll(0.35)
+            if not label then
+                for _ = 1, 5 do
+                    fastKey(Enum.KeyCode.E)
+                    label = poll(0.14)
+                    if label then break end
+                end
+            end
+            if not label then
+                for _ = 1, 5 do
+                    fastKey(Enum.KeyCode.Q)
+                    label = poll(0.14)
+                    if label then break end
+                end
             end
             if label then
                 local n, box = slotOf(label)
@@ -7889,7 +8944,6 @@ Combat.guard("Çeşitler sekmesi", function()
                     RunService.RenderStepped:Wait()
                 end
                 ok = findTool() ~= nil
-                if ok then dropIt() end                          -- ele alınmasın
             end
             local _, open = scanMenu()                           -- menü hâlâ açıksa kapat
             if open then
@@ -7903,10 +8957,8 @@ Combat.guard("Çeşitler sekmesi", function()
                     RunService.RenderStepped:Wait()
                 end
             end
-            if ok then dropIt() end
         end)
         restoreHidden()
-        if guardConn then guardConn:Disconnect() end
         busy = false
         return ok
     end
@@ -7935,15 +8987,18 @@ Combat.guard("Çeşitler sekmesi", function()
         local wasLobby, lastChar = nil, LocalPlayer.Character
         local function attempt()
             local t0 = os.clock()
-            while valid() and os.clock() - t0 < 1.5 do task.wait(0.1) end      -- yüklenmesi için bekle
+            while valid() and os.clock() - t0 < 0.5 do task.wait(0.05) end     -- v9.72: 1.5 → 0.5 sn (hızlı)
             local t1 = os.clock()
-            while valid() and not getHRP() and os.clock() - t1 < 4 do task.wait(0.2) end   -- karakter hazır olsun
-            if not valid() or busy or not getHRP() then return end
-            if not inLobby() or findTool() then return end                     -- lobide değilse / bomba zaten varsa dokunma
-            if addToInventory() then
-                toast("Şaka bombası envantere eklendi")
-            else
-                toast("Şaka bombası eklenemedi")
+            while valid() and not getHRP() and os.clock() - t1 < 4 do task.wait(0.1) end   -- karakter hazır olsun
+            for _ = 1, 3 do                                                    -- v9.72: ekran geç hazırsa 3 kez dener (sessiz)
+                if not valid() or busy or not getHRP() then return end
+                if not inLobby() or findTool() then return end                 -- lobide değilse / bomba zaten varsa dokunma
+                if addToInventory() then
+                    toast("Şaka bombası envantere eklendi")
+                    return
+                end
+                local w = os.clock()
+                while valid() and os.clock() - w < 0.6 do task.wait(0.05) end
             end
         end
         while valid() do
@@ -7956,7 +9011,7 @@ Combat.guard("Çeşitler sekmesi", function()
                 attempt()
                 wasLobby, lastChar = inLobby(), LocalPlayer.Character
             end
-            task.wait(0.5)
+            task.wait(0.25)
         end
     end
 
@@ -7993,20 +9048,23 @@ Combat.guard("Çeşitler sekmesi", function()
         nameHooked = true
         pcall(function()
             local old
+            -- v9.59 PERFORMANS: bu kanca oyundaki HER namecall'dan geçer. Kapalıyken / bomba atılmıyorken hiçbir iş yapmadan
+            -- doğrudan orijinale geçer (getnamecallmethod bile çağrılmaz). Yalnızca 0.5 sn'lik "atış penceresinde" iş yapar.
             local fn = function(self, ...)
-                local m = getnamecallmethod()
-                if (m == "FireServer" or m == "InvokeServer") and Prank.jump and os.clock() < armUntil
-                    and not (checkcaller and checkcaller()) then
-                    local fp = feetPosNow()
-                    if fp then
-                        local args = table.pack(...)
-                        local changed = false
-                        for k = 1, args.n do
-                            local a = args[k]
-                            if typeof(a) == "Vector3" then args[k] = fp changed = true
-                            elseif typeof(a) == "CFrame" then args[k] = CFrame.new(fp) changed = true end
+                if Prank.jump and os.clock() < armUntil then
+                    local m = getnamecallmethod()
+                    if (m == "FireServer" or m == "InvokeServer") and not (checkcaller and checkcaller()) then
+                        local fp = feetPosNow()
+                        if fp then
+                            local args = table.pack(...)
+                            local changed = false
+                            for k = 1, args.n do
+                                local a = args[k]
+                                if typeof(a) == "Vector3" then args[k] = fp changed = true
+                                elseif typeof(a) == "CFrame" then args[k] = CFrame.new(fp) changed = true end
+                            end
+                            if changed then return old(self, table.unpack(args, 1, args.n)) end
                         end
-                        if changed then return old(self, table.unpack(args, 1, args.n)) end
                     end
                 end
                 return old(self, ...)
@@ -8295,14 +9353,22 @@ Combat.guard("Farm sekmesi", function()
         end
     end
 
+    -- v9.56: container içeriği (parça listesi) 0.35 sn önbellekte; kara liste / saydamlık her çağrıda taze süzülür
+    local vcCC, vcT, vcParts = nil, 0, nil
     local function validCoins(black)
         local cc = coinContainer()
         local list = {}
-        if not cc then return list end
-        for _, c in ipairs(cc:GetDescendants()) do
-            if c:IsA("BasePart") and c.Parent and not black[c] and c.Transparency < 0.95 then
-                list[#list + 1] = c
+        if not cc then vcCC, vcParts = nil, nil return list end
+        local now = os.clock()
+        if cc ~= vcCC or not vcParts or now - vcT > 0.35 then
+            vcCC, vcT = cc, now
+            vcParts = {}
+            for _, c in ipairs(cc:GetDescendants()) do
+                if c:IsA("BasePart") then vcParts[#vcParts + 1] = c end
             end
+        end
+        for _, c in ipairs(vcParts) do
+            if c.Parent and not black[c] and c.Transparency < 0.95 then list[#list + 1] = c end
         end
         return list
     end
@@ -8474,7 +9540,7 @@ Combat.guard("Farm sekmesi", function()
         local m = findMurdererP()
         -- v9.42: katil ARKADAŞ LİSTENDEYSE vurma (silah sende olsa bile)
         if m and Combat.isFriend and Combat.isFriend(m) then
-            if friendMurdToast ~= m then friendMurdToast = m toast("Katil arkadaş listende: vurulmuyor") end
+            if friendMurdToast ~= m then friendMurdToast = m Combat.shotToast("Katil arkadaş listende: vurulmuyor") end
             return
         end
         local mch = m and m.Character
@@ -8644,7 +9710,14 @@ Combat.guard("Farm sekmesi", function()
     do
         local RepSt = game:GetService("ReplicatedStorage")
         pcall(function()
-            for _, d in ipairs(RepSt:GetDescendants()) do hookRemote(d) end
+            task.spawn(function()   -- v9.56: açılışta ReplicatedStorage taraması kareler arasına yayılır
+                local k = 0
+                for _, d in ipairs(RepSt:GetDescendants()) do
+                    hookRemote(d)
+                    k = k + 1
+                    if k % 32 == 0 then budgetYield() end
+                end
+            end)
             RepSt.DescendantAdded:Connect(hookRemote)
         end)
     end
@@ -8964,16 +10037,15 @@ Combat.guard("Farm sekmesi", function()
         return h:FindFirstChild("Handle") or h:FindFirstChildWhichIsA("BasePart", true)
     end
     -- TEK ÇEKİŞ: silah düştüğü AN bir kere bana çekilir. Alınamadıysa başkası almıştır ya da ölüyüzdür; tekrar çekilmez.
+    -- v9.55: aynı silaha 0.12 sn arayla en fazla 3 sn denenir (ilk çekim boşa giderse tekrar dener; alınınca durur)
     local function pullOnce(gd, part)
         lastPulled = gd
-        Combat.pullPart(part)
-        task.delay(0.5, function() if haveGun() then toast("Silah alındı!") end end)
+        if Combat.autoPull then Combat.autoPull(gd, part) else Combat.pullPart(part) end
     end
     local function fastGrab(hint)
         if fastBusy or not Farm.on or not Farm.autoGrab then return end
         if haveGun() or hasKnife() or not quickOK() then return end
         if hint then
-            if hint == lastPulled then return end
             local part = hintPart(hint)
             if part then pullOnce(hint, part) return end
             -- parça henüz yüklenmedi: yüklendiği AN bir kez çek (en çok 0.6 sn bekler)
@@ -8996,7 +10068,7 @@ Combat.guard("Farm sekmesi", function()
             task.delay(0.6, stop)
         else
             local gd, part = Combat.findDrop()
-            if gd and part and gd ~= lastPulled then pullOnce(gd, part) end
+            if gd and part then pullOnce(gd, part) end
         end
     end
     local function startFarmGrab()
@@ -9033,7 +10105,7 @@ Combat.guard("Farm sekmesi", function()
             facc = 0
             if haveGun() or hasKnife() then return end
             local gd = Combat.findDrop and Combat.findDrop()
-            if gd and gd ~= lastPulled and quickOK() then fastGrab() end
+            if gd and quickOK() then fastGrab() end
         end)
         if quickOK() then fastGrab() end   -- farm açıldığında yerde silah varsa bir kere al
     end
@@ -9758,9 +10830,12 @@ local function fire(id)
 end
 
 bind(UserInputService.InputBegan, function(input, gpe)
-    if input.UserInputType ~= UIT.Keyboard then return end
+    -- v9.70: klavye tuşları + ORTA FARE TUŞU (MouseButton3) atanabilir / kullanılabilir
+    local ut = input.UserInputType
+    if ut ~= UIT.Keyboard and ut ~= UIT.MouseButton3 then return end
+    local kc = (ut == UIT.MouseButton3) and Enum.UserInputType.MouseButton3 or input.KeyCode
     if captureId then
-        local id, kc = captureId, input.KeyCode
+        local id = captureId
         captureId = nil
         if kc == Enum.KeyCode.Escape then
             -- iptal
@@ -9773,7 +10848,6 @@ bind(UserInputService.InputBegan, function(input, gpe)
         return
     end
     if gpe then return end
-    local kc = input.KeyCode
     for id, k in pairs(binds) do
         if k == kc then fire(id) end
     end
@@ -9847,6 +10921,7 @@ local function snapshot()
         sfxStyle = SFX.style,
         fps = Fps.snapshot(),
         window = {x = Root.Position.X.Offset, y = Root.Position.Y.Offset},
+        gunlearn = (Combat.GunState and Combat.GunState.snapshot and Combat.GunState.snapshot()) or {},
         gunfx = {
             size = Config.r3(GunFx.size), trans = Config.r3(GunFx.trans), stay = Config.r3(GunFx.stay),
             strikeSize = Config.r3(GunFx.strikeSize), mode = GunFx.mode,
@@ -9903,7 +10978,7 @@ end)
 task.spawn(function()
     local lastSeen = nil
     while alive do
-        task.wait(1.5)   -- HAFİF: 1 -> 1.5 sn
+        task.wait(2.5)   -- v9.59: 2.5 sn (snapshot/imza hesapları seyrek)
         if not alive then break end
         local ok, snap = pcall(snapshot)
         if ok then
